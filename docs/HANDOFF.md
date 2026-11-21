@@ -112,7 +112,7 @@ Arbeitet auf dem lokalen Branch `morph-story-engine` (nicht gepusht).
   - `story-abtauchen-akkordeon`: jeder Übergang (Leiste klappt auf, Bildstreifen wächst zum Bild)
   - `story-abtauchen-galerie`: 1→2 (Kachel wächst zum Vollbild), 2→3 (nächstes Bild kommt von der Seite), 5→6 (zurück ins Raster)
   - `story-abtauchen-zeitleiste`: 1→2 (Spur rückt nach oben, Punkt wird groß), 2→3 (Punkt wandert)
-- **Offen in der Engine:** Cover im Look cinematic mit sehr langem Titel nicht eigens geprüft; im Look bold reicht ein einzeiliger Spotlight-Titel nah an die Bandkante; Galerie führt Bilder im Nachweis teils doppelt (Raster und Vollbild sind verschieden zugeschnitten); Raster mit 5 Bildern nach der letzten Änderung nicht in der Vorschau angesehen.
+- **Offen in der Engine:** Cover im Look cinematic mit sehr langem Titel nicht eigens geprüft; im Look bold reicht ein einzeiliger Spotlight-Titel nah an die Bandkante; Galerie führt Bilder im Nachweis teils doppelt (Raster und Vollbild sind verschieden zugeschnitten); die Galerie passt für Fotos, freigestellte Bilder werden im Raster angeschnitten (mit 5 Planetenbildern in `blueprint` angesehen: Raster gleichmäßig, Anschnitt unschön).
 - **Nächste Ideen:**
   - Weitere Techniken aus der zweiten Recherche (Ziffern-Zähler, Navigationsleiste, Spotlight)
   - Scheiben ohne Bild durch Icons (`shape.addIcon`) ersetzen
