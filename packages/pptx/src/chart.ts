@@ -78,7 +78,7 @@ const NO_LINE = `<a:ln><a:noFill/></a:ln>`;
 const hair = (alpha: number) => `<a:ln w="6350" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx2"><a:alpha val="${alpha}"/></a:schemeClr></a:solidFill><a:round/></a:ln>`;
 
 function txPr(sizePt: number, scheme: "tx1" | "tx2" | "bg1", bold = false): string {
-  return `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="${Math.round(sizePt * 100)}" b="${bold ? 1 : 0}"><a:solidFill><a:schemeClr val="${scheme}"/></a:solidFill><a:latin typeface="+mn-lt"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>`;
+  return `<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="${Math.round(sizePt * 100)}" b="${bold ? 1 : 0}"><a:solidFill><a:schemeClr val="${scheme}"/></a:solidFill><a:latin typeface="+mn-lt"/></a:defRPr></a:pPr></a:p></c:txPr>`;
 }
 
 // ── cell references ─────────────────────────────────────────────────────────

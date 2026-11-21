@@ -84,6 +84,33 @@ describe("archetypes", () => {
     expect(valueAt(back, "B12", "Model")).toBeCloseTo((1000 - 500 - 100) * 0.8);
   });
 
+  it("comparison matrix scores, ranks and picks the best option by formula", () => {
+    const content = { options: ["A", "B"], criteria: [{ criterion: "Price", weight: 0.6, scores: [2, 5] }, { criterion: "Quality", weight: 0.4, scores: [5, 1] }] };
+    const book = bookWith([{ op: "archetype.apply", name: "comparison-matrix", content }]);
+    expect(lintWorkbook(book).map((f) => `${f.rule}: ${f.message}`)).toEqual([]);
+    const back = reopen(book);
+    expect(valueAt(back, "B7", "Matrix")).toBeCloseTo(1); // weight sum
+    expect(valueAt(back, "C7", "Matrix")).toBeCloseTo(0.6 * 2 + 0.4 * 5); // 3.2
+    expect(valueAt(back, "D7", "Matrix")).toBeCloseTo(0.6 * 5 + 0.4 * 1); // 3.4
+    expect(valueAt(back, "C8", "Matrix")).toBe(2);
+    expect(valueAt(back, "D8", "Matrix")).toBe(1);
+    expect(valueAt(back, "B10", "Matrix")).toBe("B");
+    expect(valueAt(back, "B11", "Matrix")).toBe("OK");
+  });
+
+  it("cashflow carries balances over and sums the year", () => {
+    const content = { opening: 1000, receipts: [{ category: "Sales", amounts: 500 }], payments: [{ category: "Rent", amounts: [800, 800, 800, 800, 800, 800, 800, 800, 800, 800, 800, 2000] }] };
+    const book = bookWith([{ op: "archetype.apply", name: "cashflow", content }]);
+    expect(lintWorkbook(book).map((f) => `${f.rule}: ${f.message}`)).toEqual([]);
+    const back = reopen(book);
+    // rows: opening 5, receipts 7, total 8, payments 11, total 12, net 14, closing 15
+    expect(valueAt(back, "B15", "Cashflow")).toBe(700);
+    expect(valueAt(back, "C5", "Cashflow")).toBe(700);
+    expect(valueAt(back, "M15", "Cashflow")).toBe(1000 + 11 * -300 - 1500); // -3800
+    expect(valueAt(back, "N8", "Cashflow")).toBe(6000);
+    expect(valueAt(back, "N15", "Cashflow")).toBe(-3800);
+  });
+
   it("rejects unknown archetypes and bad content", () => {
     const book = bookWith();
     expect(() => archetypeOps("nope", {}, 1)).toThrow(/unknown archetype/);

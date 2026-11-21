@@ -4,7 +4,7 @@
  * truth; everything derived is cached per instance and dropped on restore.
  */
 import {
-  KontorError, deriveTheme, getTheme, listSome, listThemes, normalizeHex,
+  KontorError, deriveTheme, getTheme, listSome, listThemes, normalizeHex, suggestTheme,
   type Theme, type ThemeColors, type ThemeOverrides, type Transactional,
 } from "@kontor/core";
 import { NS, OpcPackage, REL, attr, child, children, descendants, h, selectOne, setAttrs, xmlPart, type PackageSnapshot, type XmlElement } from "@kontor/opc";
@@ -23,8 +23,10 @@ export function normalizeId(input: string): string {
 }
 
 export interface DocCreateOptions {
-  /** Theme name, a full Theme object, or `{ base, colors, fonts }` overrides. */
+  /** Theme name, "auto" (picked from the topic), a full Theme object, or `{ base, colors, fonts }` overrides. */
   theme?: string | Theme | ({ base?: string } & ThemeOverrides);
+  /** What the document is about; with theme "auto" it decides the theme (default: the title). */
+  topic?: string;
   paper?: PaperName;
   landscape?: boolean;
   /** Page margins in points; missing sides come from the tokens. */
@@ -41,8 +43,10 @@ export interface DocCreateOptions {
   createdAt?: string;
 }
 
-export function resolveThemeOption(option: DocCreateOptions["theme"]): Theme {
+export function resolveThemeOption(option: DocCreateOptions["theme"], topic = ""): Theme {
   const byName = (name: string): Theme => {
+    // A document is read on paper or a white page: "auto" only ranks the light themes.
+    if (name === "auto") name = suggestTheme({ topic, dark: false, purpose: "report" }).find((x) => getTheme(x.theme)?.dark === false)?.theme ?? "editorial";
     const t = getTheme(name);
     if (!t) throw new KontorError("unknown_theme", `unknown theme "${name}"; available themes: ${listSome(listThemes().map((x) => x.name))}`);
     return t;
@@ -96,7 +100,7 @@ export class Document implements Transactional {
   }
 
   init(options: DocCreateOptions = {}): void {
-    const theme = resolveThemeOption(options.theme);
+    const theme = resolveThemeOption(options.theme, options.topic ?? options.title ?? "");
     const tokens = docTokens(theme, undefined, options.kind);
     const lang = options.lang ?? "en-US";
     const paper: PaperName = options.paper ?? (/^en-(US|CA)$/i.test(lang) ? "letter" : "a4");

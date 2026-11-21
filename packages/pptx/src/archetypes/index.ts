@@ -48,7 +48,7 @@ export function imageSpec(input: ImageInputT, extra: { alt?: string | undefined;
 }
 
 const Title = S.describe("The point of the slide as a sentence, not a topic: \"Build time fell from 34 to 11 minutes\", not \"Build times\". No full stop, no title case, at most two lines.");
-const Source = S.optional().describe('Where the figures come from, e.g. "Eurostat, 2025". Set bottom left; "Source: " is added when missing.');
+const Source = S.optional().describe('Where the figures come from, e.g. "Eurostat, 2025". Set bottom left; "Source: " ("Quelle: " in German decks) is added when missing.');
 const common = {
   status: S.max(40).optional().describe('Small field top right for one piece of information that stands nowhere else: "Draft", "As of 30 Sep". Use on few slides.'),
   kicker: z.string().optional().describe("Deprecated and no longer rendered (a label above every title is a mark of generated slides). Use `status`, or deck.setSections for a chapter tracker."),

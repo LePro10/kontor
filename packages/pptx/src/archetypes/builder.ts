@@ -455,7 +455,7 @@ export class Builder {
   /** Source line bottom left (footnote size). Returns its top edge so content can end above it. */
   source(text: string | undefined, o: { x?: number; w?: number; placeholder?: { type: string; idx?: number } } = {}): number {
     if (!text) return this.bottomY;
-    const label = /^(source|sources|quelle|quellen|note|hinweis)\b/i.test(text.trim()) ? text : `Source: ${text}`;
+    const label = /^(source|sources|quelle|quellen|note|hinweis)\b/i.test(text.trim()) ? text : `${this.deck.lang.toLowerCase().startsWith("de") ? "Quelle" : "Source"}: ${text}`;
     const p = this.textAbove("source", { x: o.x ?? this.mx, bottom: this.bottomY, w: o.w ?? this.contentW }, label, { style: "note", placeholder: o.placeholder });
     return p.y;
   }

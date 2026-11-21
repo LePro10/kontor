@@ -151,6 +151,9 @@ describe("kontor inspect / describe", () => {
     expect(ops[0].args.type).toBe("object");
     expect(cli(["describe", "layouts"], dir).json().map((l: any) => l.layout)).toContain("kpi");
     expect(cli(["describe", "themes"], dir).json().map((t: any) => t.name)).toEqual(expect.arrayContaining(["editorial", "swiss", "midnight", "terra"]));
+    const lines = cli(["describe", "storylines", "--type", "pptx"], dir).json();
+    expect(lines.map((l: any) => l.name)).toEqual(expect.arrayContaining(["pitch", "decision", "story"]));
+    expect(lines[0].sections[0].slides[0].question).toMatch(/\?$/);
     expect(cli(["describe", "nothing"], dir).code).toBe(2);
     expect(cli(["help"], dir).out).toContain("kontor apply");
     expect(cli(["bogus"], dir).err).toContain('unknown command "bogus"');

@@ -1,7 +1,7 @@
 # Kontor agent guide
 
 For people who build agents on Kontor, and for the agents themselves. The block below is a drop-in
-system-prompt snippet (under 60 lines). The rest of the page explains it with examples.
+system-prompt snippet (under 100 lines). The rest of the page explains it with examples.
 This page is in English because it is meant to be pasted into prompts; the rest of `docs/` is German.
 
 ## System-prompt snippet
@@ -35,6 +35,9 @@ WRITING
 - Labels above titles only as chapter trackers or status, not on every slide.
 
 DESIGN
+- Start from a storyline when the deck has a known job (see STORYLINES).
+- Pick the theme for the topic: deck.create { theme: "auto", topic: "…", tone, purpose } or a
+  name (editorial, swiss, midnight, terra, stage, pop, noir, atelier, campus, gazette, blueprint).
 - Use the theme: color roles (text, muted, accent1..3, surface, bg) and text styles
   (title, heading, body, small, note), not hex values and point sizes.
 - Vary the layouts to fit the content. Avoid the stock set on every deck: three big KPI
@@ -45,6 +48,45 @@ DESIGN
   slide.duplicate { morph: true } and move/zoom/park/recolor on the copy. Partner shapes keep the
   same id on each slide; no groups or charts in Morph pairs; every slide must read as a still.
   Not every element fades in; avoid a click for every step; one transition type per deck.
+
+STORYLINES
+- kontor_describe { topic: "storylines" } lists pitch, decision, status-report, lesson,
+  research-findings, product-launch, project-review, story, each with one question per chapter
+  and slide. Answer every question with one full sentence, in template order. "slides" holds one
+  entry per slide of the chapter; null leaves an optional slide out.
+  { "op": "deck.storyline", "storyline": "decision",
+    "message": "We recommend Plan B for the next release",
+    "sections": [ { "claim": "Plan B is the right call", "slides": ["We recommend Plan B because it is quick and low risk", null] }, ... ] }
+- Kontor builds the ghost deck like deck.outline. A missing answer for a required slide fails
+  with storyline_incomplete and the question to answer.
+
+MORPH DECKS (the file holds Morph transitions; PowerPoint plays them, PDF and LibreOffice show stills)
+- deck.morphStory: 2-6 recurring objects (products, places, people) that change role from scene
+  to scene. Scene kinds: cover, lineup, spotlight, bars, cards, statement, closing. look: bold,
+  minimal, cinematic. It builds every slide and Morph pairing in the colors of the theme.
+- deck.morphAccordion { title, panels: [{ id, label, text, image? }] }: 3-5 points with a short
+  explanation; one slide per panel, the open bar changes from slide to slide.
+- deck.morphGallery { title, pictures: [{ id, image, alt, caption }] }: a grid of 3 to 6 pictures; each
+  slide grows one picture to full bleed with its caption. deck.morphTimeline { title, stations:
+  [{ id, when, label, text }] }: 3 to 8 stations on a track; each slide enlarges one station.
+- Example (look it up with kontor_describe { topic: "ops", names: ["deck.morphStory"] }):
+  { "op": "deck.morphStory", "look": "minimal",
+    "items": [
+      { "id": "plan-a", "label": "Plan A", "text": "Keeps the tools and adds a review step.", "value": 3, "valueLabel": "3 weeks" },
+      { "id": "plan-b", "label": "Plan B", "text": "Replaces one tool and trains the team.", "value": 5, "valueLabel": "5 weeks" },
+      { "id": "plan-c", "label": "Plan C", "text": "Builds a new tool from scratch.", "value": 9, "valueLabel": "9 weeks" } ],
+    "scenes": [
+      { "kind": "cover", "title": "Three plans, one recommendation" },
+      { "kind": "lineup", "title": "We compared three ways to change the process" },
+      { "kind": "bars", "title": "Plan C takes the longest to deliver", "unit": "weeks",
+        "source": "Team estimate, planning sheet v2", "highlight": "plan-c" },
+      { "kind": "spotlight", "item": "plan-a", "title": "Plan A is the quickest and least risky",
+        "fact": { "value": "3 weeks", "label": "estimated time to deliver" } } ] }
+- Titles are full sentences (lint title-claim warns under 3 words).
+- bars needs "value" on the items and a "source"; both are printed on the slide.
+- Check facts before you put them in; do not repeat one claim in title, text and fact.
+- Pictures: { "provider", "id" } from image.search (run through executeAsync); a credits slide
+  is added unless credits: false. Without pictures items are drawn as colored shapes.
 
 EDITING SAFELY
 - Address elements by their kt: ids from kontor_inspect (e.g. kt:s3.title), never by

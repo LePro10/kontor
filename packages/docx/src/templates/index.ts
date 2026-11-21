@@ -1,5 +1,5 @@
 /**
- * Document templates: memo, report, letter, proposal, invoice, meeting-notes, cv.
+ * Document templates: memo, report, letter, proposal, invoice, meeting-notes, cv, one-pager, briefing.
  * Each one is a recipe - content in, a list of ordinary operations out - so a template can do
  * nothing an agent could not do itself, and everything it builds stays editable through the ids
  * it leaves behind. The seed of the document picks one of the variants.
@@ -13,6 +13,8 @@ import { invoice } from "./invoice.js";
 import { letter } from "./letter.js";
 import { meetingNotes } from "./meeting.js";
 import { memo } from "./memo.js";
+import { onePager } from "./onepager.js";
+import { briefing } from "./briefing.js";
 import { proposal } from "./proposal.js";
 import { report } from "./report.js";
 import { formatDate, lineHeightPt, type Op, type TemplateDef } from "./shared.js";
@@ -21,7 +23,7 @@ export type { Op, TemplateDef } from "./shared.js";
 export { DIN } from "./letterhead.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const TEMPLATES: readonly TemplateDef<any>[] = [memo, report, letter, proposal, invoice, meetingNotes, cv];
+export const TEMPLATES: readonly TemplateDef<any>[] = [memo, report, letter, proposal, invoice, meetingNotes, cv, onePager, briefing];
 
 /** Canonical names followed by the aliases ("offer" = proposal). */
 export const TEMPLATE_NAMES: string[] = [...TEMPLATES.map((t) => t.name), ...TEMPLATES.flatMap((t) => t.aliases ?? [])];

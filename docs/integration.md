@@ -106,6 +106,9 @@ const applyToDeck = defineTool({
   with providers from `@kontor/images`.
 - **Operation catalogue:** `pptxOps.describe()` returns the full catalogue as JSON Schema. It is large, so serve it
   on demand (as `kontor_describe` does) and keep it out of the tool schema.
+- **Topics of `kontor_describe`:** `ops`, `layouts`, `templates`, `themes`, `rules` and `storylines` (templates for
+  `deck.storyline`). New deck ops: `deck.storyline`, `deck.morphStory`, `deck.morphAccordion`. `deck.create` and
+  `doc.create` accept `theme: "auto"` with `topic` (decks also `tone`, `purpose`, `dark`).
 
 ## 2. MCP
 

@@ -17,7 +17,7 @@ import { basename, dirname, extname, resolve } from "node:path";
 import { converterFromEnv, exportPdf, type PreviewConverter } from "@kontor/render";
 import { KontorError, listThemes, type ExecuteResult, type Finding } from "@kontor/core";
 import { ImageCache, loadDotEnv, providersFromEnv } from "@kontor/images";
-import { Deck, describeArchetypes, execute, executeAsync, inspectDeck, inspectTitles, lintDeck, pptxOps } from "@kontor/pptx";
+import { Deck, describeArchetypes, describeStorylines, execute, executeAsync, inspectDeck, inspectTitles, lintDeck, pptxOps } from "@kontor/pptx";
 import * as docx from "@kontor/docx";
 import * as xlsx from "@kontor/xlsx";
 import { lintForGoogle, scanOoxmlFeatures } from "@kontor/google";
@@ -51,7 +51,7 @@ Usage:
       Slides, shapes, ids and text as compact JSON (xlsx: plain text). --titles prints only the slide titles in order:
       read on their own they should tell the story of the deck.
   kontor describe [ops|layouts|themes] [--type pptx|docx|xlsx]
-      Catalogue of operations (with JSON Schemas), layouts/templates/archetypes and themes. Default type: pptx.
+      Catalogue of operations (with JSON Schemas), layouts/templates/archetypes, storylines (pptx) and themes. Default type: pptx.
   kontor export <file> --pdf [-o out.pdf]
       Convert the file to PDF (default: next to it, same name). Uses LibreOffice (soffice, or KONTOR_SOFFICE);
       with KONTOR_CONVERTER_URL set, an HTTP converter such as Gotenberg instead.
@@ -314,9 +314,9 @@ function describe(p: Parsed, io: CliIo): number {
     return 0;
   }
   const themes = () => listThemes().map((t) => ({ name: t.name, description: t.description, dark: t.dark, fonts: t.fonts, colors: t.colors }));
-  const all: Record<string, () => unknown> = { ops: () => pptxOps.describe(), layouts: () => describeArchetypes(), themes };
-  if (what !== "all" && !(what in all)) throw new UsageError(`unknown topic "${what}"; choose ops, layouts or themes`);
-  io.out(JSON.stringify(what === "all" ? { ops: all.ops!(), layouts: all.layouts!(), themes: themes() } : all[what]!(), null, 2));
+  const all: Record<string, () => unknown> = { ops: () => pptxOps.describe(), layouts: () => describeArchetypes(), themes, storylines: () => describeStorylines() };
+  if (what !== "all" && !(what in all)) throw new UsageError(`unknown topic "${what}"; choose ops, layouts, themes or storylines`);
+  io.out(JSON.stringify(what === "all" ? { ops: all.ops!(), layouts: all.layouts!(), themes: themes(), storylines: describeStorylines() } : all[what]!(), null, 2));
   return 0;
 }
 

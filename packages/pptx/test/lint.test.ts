@@ -364,3 +364,13 @@ describe("lint options", () => {
     }
   });
 });
+
+describe("overlap and parked Morph shapes", () => {
+  it("does not compare texts that lie completely outside the slide, but still reports them on the slide", () => {
+    const text = (id: string, x: number) => ({ op: "shape.addText", id, text: "Parked label", x, y: 200, w: 200, h: 40, size: 18 });
+    const off = deckWith([{ op: "slide.add", layout: "blank", content: {} }, text("a", 1000), text("b", 1000)]);
+    expect(lintDeck(off).filter((f) => f.rule === "overlap")).toEqual([]);
+    const on = deckWith([{ op: "slide.add", layout: "blank", content: {} }, text("a", 300), text("b", 300)]);
+    expect(lintDeck(on).some((f) => f.rule === "overlap")).toBe(true);
+  });
+});

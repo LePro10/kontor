@@ -241,6 +241,17 @@ describe("describe", () => {
     }
     expect((await call("kontor_describe", { topic: "layouts", type: "docx" })).data.error.code).toBe("invalid_args");
   });
+
+  it("lists the story templates for pptx only", async () => {
+    const { call } = await connect();
+    const r = await call("kontor_describe", { topic: "storylines", type: "pptx" });
+    expect(r.isError).toBe(false);
+    const names = JSON.stringify(r.data.items);
+    for (const n of ["pitch", "decision", "status-report", "lesson", "research-findings", "product-launch", "project-review", "story"]) {
+      expect(names, n).toContain(n);
+    }
+    expect((await call("kontor_describe", { topic: "storylines", type: "docx" })).data.error.code).toBe("invalid_args");
+  });
 });
 
 describe("preview", () => {

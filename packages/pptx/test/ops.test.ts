@@ -920,10 +920,10 @@ describe("batch semantics", () => {
     expect(e.hint).toContain("chart.add");
   });
 
-  it("registers all 30 operations", async () => {
+  it("registers all 35 operations", async () => {
     const { pptxOps } = await import("../src/index.js");
-    expect(pptxOps.names()).toHaveLength(30);
-    for (const n of ["anim.preset", "deck.setSections", "deck.outline", "deck.addCredits", "image.search", "shape.addIcon"]) expect(pptxOps.names()).toContain(n);
+    expect(pptxOps.names()).toHaveLength(35);
+    for (const n of ["anim.preset", "deck.setSections", "deck.outline", "deck.addCredits", "image.search", "shape.addIcon", "deck.morphStory", "deck.storyline", "deck.morphAccordion"]) expect(pptxOps.names()).toContain(n);
   });
 
   it("rolls back the whole batch atomically when a later op fails", () => {

@@ -12,7 +12,7 @@ Feature-Zustände: `STATUS.md`. Folien-Nummern in `review-3b.md` stammen von vor
 
 ## Aktueller Stand
 
-Alle Phasen 1–5 sind fertig. Nichts ist veröffentlicht, nichts committet-veröffentlicht; Spalte „app“ in `STATUS.md` ist leer.
+Alle Phasen 1–5 sind fertig; am Abend des 21.11. kamen Story-Engine, 4 Themes, Auto-Theme und Storylines dazu (Abschnitt unten). Nichts ist veröffentlicht, nichts committet-veröffentlicht; Spalte „app“ in `STATUS.md` ist leer.
 - **pptx:** Archetypen, Animationen, Morph, Bildeffekte, 42 Lint-Regeln; Design-Pass (Phase 3b) abgeschlossen.
 - **docx:** Vorlagen (Bericht, DIN-Brief, Angebot, Rechnung, Memo, Protokoll, Lebenslauf), Kommentare, Änderungen, Felder;
   Design-Pass abgeschlossen: natives Diagramm `chart.add`, Seitenbild, Rahmen, Falz-/Lochmarken, `kt:info`, 6 neue Lint-Regeln.
@@ -76,6 +76,46 @@ Reihe), 4→5 (Band wird Seitenleiste), 5→6 (Balken wächst), 7→8 (Karten st
   - 3D-Drehung (`a:scene3d`) für Tür-Reveal und Würfel
   - gebackene Unschärfe als Tiefenwirkung
   - Kontor-Op für „Szene“: geparkte Auftritte automatisch anlegen
+
+## Story-Engine, Themes, Storylines (2026-11-21 abends, autonom bis 20 Uhr)
+
+Arbeitet auf dem lokalen Branch `morph-story-engine` (nicht gepusht).
+
+- **`deck.morphStory` (neu):** baut ein Morph-Deck aus einer Beschreibung statt aus Koordinaten.
+  - Eingabe: 2 bis 6 Items, Szenen (`cover`, `lineup`, `spotlight`, `bars`, `cards`, `statement`, `closing`), Look (`bold`, `minimal`, `cinematic`). Schema: `packages/pptx/src/morph/schema.ts`.
+  - Engine: `packages/pptx/src/morph/story.ts`, `morphStoryOps()` erzeugt nur vorhandene Ops, kein eigenes XML.
+  - Farben und Schriften kommen aus dem Deck-Theme. Ohne Bild zeichnet die Engine eine farbige Scheibe.
+  - Test über alle 12 Themes × 3 Looks × 2/4/6 Items, mit Bildern und langen Labels: `packages/pptx/test/morph-story.test.ts`.
+- **`deck.morphAccordion` (neu):** 3 bis 5 Leisten, je Folie klappt eine auf. `packages/pptx/src/morph/accordion.ts`, Demo `examples/build-morph-accordion.ts` → `out/story-abtauchen-akkordeon.pptx`. In der Vorschau das stärkste der neuen Decks.
+- **`deck.morphGallery` (neu):** Bildraster, je Folie wächst ein Bild zum Vollbild mit Unterschrift. `packages/pptx/src/morph/gallery.ts`, Demo → `out/story-abtauchen-galerie.pptx`.
+- **`deck.morphTimeline` (neu):** Stationen auf einer Spur, je Folie eine Station groß. `packages/pptx/src/morph/timeline.ts`, Demo → `out/story-abtauchen-zeitleiste.pptx`.
+- **Storyline-Demo ohne Morph:** `examples/build-storyline-deck.ts` → `out/storyline-lesson-tageslaenge.pptx` (Storyline `lesson`, Theme per `auto` = campus, 15 Folien).
+- **Word:** neue Vorlagen `one-pager` und `briefing` (`packages/docx/src/templates/`), Beispiele `out/docx-onepager.docx`, `out/docx-briefing.docx` mit fiktiven Zahlen.
+- **Deutsche Decks:** Quellenzeilen beginnen mit „Quelle:“. Dezimalkomma in Diagramm-Beschriftungen ist offen.
+- **Demo-Decks:** `examples/build-morph-story.ts` (`pnpm demo:story`) schreibt `out/story-planeten-pop.pptx`, `story-planeten-noir.pptx`, `story-planeten-swiss.pptx` (ohne Bilder), `story-rams-atelier.pptx`, `story-abtauchen-noir.pptx`. Nur Fakten aus den älteren, geprüften Skripten.
+- **6 neue Themes:** `pop`, `noir`, `atelier`, `campus`, `gazette`, `blueprint` in `packages/core/src/themes.ts` (jetzt 12).
+- **Excel:** neue Archetypen `comparison-matrix` und `cashflow` (`packages/xlsx/src/archetypes.ts`), Beispiele `out/demo-comparison-matrix.xlsx`, `out/demo-cashflow.xlsx`.
+- **`suggestTheme` und `theme: "auto"`:** `deck.create { theme: "auto", topic, tone, purpose, dark }` wählt das Theme über Schlagwörter (`packages/core/src/theme-suggest.ts`). Das ist eine Heuristik.
+- **8 Storylines** (`packages/pptx/src/storylines.ts`): Op `deck.storyline { storyline, message, sections }` baut das Geisterdeck; Fragen je Folie über `kontor describe storylines --type pptx`.
+- **`doc.create { theme: "auto", topic }`:** wählt für Word-Dokumente das passende helle Theme.
+- **Lint:** `layout-monotony`, `rhythm`, `evidence-ratio` und `image-layout-monotony` zählen eine Morph-Kette als eine Szene (mindestens zwei gemeinsame `!!`-Formen); `overlap` ignoriert geparkte Texte.
+- **Unabhängige Durchsicht (Fable, nur lesend):** vier Befunde, alle eingearbeitet: `setTheme { theme: "auto" }` nimmt den Titel, `deck.storyline` lehnt zu viele Antworten ab, `value` darf nicht negativ sein, Szenen-Erkennung im Lint enger.
+- **Stand:** `pnpm test` 1446 grün, 3 übersprungen (51 Dateien); `npx tsc -b` sauber; 13 neue Dateien in `out/` gültig (`tools/validate`).
+- **Ehrlich:** Die Engine-Decks sind sauber und einheitlich, aber schlichter als die von Hand gebauten Showcases (`morph-planeten`, `morph-abtauchen`). Gesehen nur als Standbilder in LibreOffice; kein Morph ist je in PowerPoint gelaufen.
+- **Recherche:** Die Engine stützt sich auf `docs/design/research-morph-youtube.md`. Eine zweite Sammlung aus Suchergebnissen (Videos nicht angesehen) liegt in `docs/design/research-morph-youtube-2.md`.
+- **Abnahme in M365 (Bildschirmpräsentation):**
+  - `story-planeten-pop`: 1→2 (Erde schrumpft in die Reihe), 2→3 (Erde wächst zur Hauptfigur, Band kippt), 6→7 (Planeten wandern in die Seitenleiste, Balken), 7→8 (Band füllt die Folie)
+  - `story-abtauchen-noir`: 3→6 (Fokusrahmen wandert über die Karten)
+  - `story-rams-atelier`: 2→3 und 7→8 (Scheibe wächst, dann Satz)
+  - `story-abtauchen-akkordeon`: jeder Übergang (Leiste klappt auf, Bildstreifen wächst zum Bild)
+  - `story-abtauchen-galerie`: 1→2 (Kachel wächst zum Vollbild), 2→3 (nächstes Bild kommt von der Seite), 5→6 (zurück ins Raster)
+  - `story-abtauchen-zeitleiste`: 1→2 (Spur rückt nach oben, Punkt wird groß), 2→3 (Punkt wandert)
+- **Offen in der Engine:** Bei 5 bis 6 Items bleibt unter der Reihe Platz frei; lange Cover-Titel im Look cinematic fallen auf 32 pt; Balkenfolie mit 14-pt-Beschriftung; Galerie führt Bilder im Nachweis teils doppelt; Zeitleiste lässt auf Stationsfolien unten Fläche frei.
+- **Nächste Ideen:**
+  - Weitere Techniken aus der zweiten Recherche (Ziffern-Zähler, Navigationsleiste, Spotlight)
+  - Scheiben ohne Bild durch Icons (`shape.addIcon`) ersetzen
+  - `deck.morphStory` mit Storylines verbinden (Szenenfolge je Storyline)
+  - `deck.setTheme` bricht Text nicht neu um: nach einem Theme-Wechsel meldet der Lint Überlauf (gesehen bei pop und noir)
 
 ## Offene Abnahme durch den Nutzer (setzt „app“; Ergebnis je Zeile in `STATUS.md` eintragen)
 

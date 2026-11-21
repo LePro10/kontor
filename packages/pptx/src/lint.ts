@@ -401,11 +401,12 @@ const offSlide: LintRule<Deck> = {
 
 const overlap: LintRule<Deck> = {
   name: "overlap",
-  description: "Two texts collide, or text sits half on and half off a picture.",
-  check: perSlide(({ shapes }, report) => {
+  description: "Two texts collide, or text sits half on and half off a picture. Shapes that lie completely outside the slide (parked Morph shapes) are not compared; off-slide judges those.",
+  check: perSlide(({ shapes, size }, report) => {
     // Only readable text counts: a lone decorative glyph (an oversized quotation mark) may sit close to text.
     const readable = (v: ShapeView) => /[\p{L}\p{N}]/u.test(v.text);
-    const texts = shapes.filter((v) => readable(v) && v.box && v.ref.depth === 0 && Math.abs(v.rotation) < 1).map((v) => ({ v, ink: inkBox(v)! }));
+    const outside = (v: ShapeView) => !!v.box && (v.box.x + v.box.w <= 0 || v.box.y + v.box.h <= 0 || v.box.x >= size.w || v.box.y >= size.h);
+    const texts = shapes.filter((v) => readable(v) && v.box && !outside(v) && v.ref.depth === 0 && Math.abs(v.rotation) < 1).map((v) => ({ v, ink: inkBox(v)! }));
     for (let i = 0; i < texts.length; i++) {
       for (let j = i + 1; j < texts.length; j++) {
         const a = texts[i]!;
@@ -754,6 +755,25 @@ const typeScaleRule: LintRule<Deck> = {
   },
 };
 
+/**
+ * Slides that only continue the slide before them: Morph transition plus shared "!!" shapes (two or more, at least half).
+ * Such a chain is one scene in several states, so the deck-wide rules (layout-monotony, rhythm, evidence-ratio) count it once.
+ */
+function sceneContinuations(d: { slides: SlideInfo[] }): Set<SlideInfo> {
+  const out = new Set<SlideInfo>();
+  const names = (si: SlideInfo) => new Set(si.views.filter((v) => v.ref.morph).map((v) => v.ref.name));
+  for (let i = 1; i < d.slides.length; i++) {
+    const si = d.slides[i]!;
+    if (readTransition(si.slide)?.type !== "morph") continue;
+    const before = names(d.slides[i - 1]!);
+    const own = names(si);
+    const shared = [...own].filter((n) => before.has(n)).length;
+    // One carried-over title does not make a scene: at least two shapes, and half of the smaller slide, must continue.
+    if (shared >= 2 && shared >= Math.min(own.size, before.size) / 2) out.add(si);
+  }
+  return out;
+}
+
 const layoutMonotony: LintRule<Deck> = {
   name: "layout-monotony",
   description:
@@ -761,11 +781,13 @@ const layoutMonotony: LintRule<Deck> = {
   check(deck, report, o) {
     const d = info(deck);
     const read = deck.mode === "read";
-    const slides = d.slides.filter((s) => !(read && s.sig.kind === "B"));
+    const continued = sceneContinuations(d);
+    const scenes = d.slides.filter((s) => !continued.has(s));
+    const slides = scenes.filter((s) => !(read && s.sig.kind === "B"));
     const maxRun = num(o, "maxRun", 3);
     let run = 0;
     let prev: SlideInfo | null = null;
-    for (const si of d.slides) {
+    for (const si of scenes) {
       if (read && si.sig.kind === "B") {
         run = 0;
         prev = null;
@@ -792,14 +814,16 @@ const rhythm: LintRule<Deck> = {
     const d = info(deck);
     const severity = deck.mode === "present" ? "warning" : "info";
     const kinds = new Map<string, number>();
-    for (const s of d.slides) kinds.set(s.sig.kind, (kinds.get(s.sig.kind) ?? 0) + 1);
-    if (d.slides.length >= num(o, "minSlides", 5)) {
+    const continued = sceneContinuations(d);
+    const scenes = d.slides.filter((s) => !continued.has(s));
+    for (const s of scenes) kinds.set(s.sig.kind, (kinds.get(s.sig.kind) ?? 0) + 1);
+    if (scenes.length >= num(o, "minSlides", 5)) {
       const [kind, n] = [...kinds.entries()].sort((a, b) => b[1] - a[1])[0]!;
-      if (n / d.slides.length > num(o, "maxTypeShare", 0.4)) report({ severity, message: `slide type ${kind} makes up ${n} of ${d.slides.length} slides (${pct(n / d.slides.length)})`, fix: "Mix in other slide types: chart, picture, process, a single statement." });
+      if (n / scenes.length > num(o, "maxTypeShare", 0.4)) report({ severity, message: `slide type ${kind} makes up ${n} of ${scenes.length} slides (${pct(n / scenes.length)})`, fix: "Mix in other slide types: chart, picture, process, a single statement." });
     }
     const maxRun = num(o, "maxRun", 6);
     let run = 0;
-    for (const si of d.slides) {
+    for (const si of scenes) {
       if (!si.content || si.sig.breather) {
         run = 0;
         continue;
@@ -948,8 +972,10 @@ const evidenceRatio: LintRule<Deck> = {
   description: 'Share of content slides with evidence (a chart, a table, or a picture that passes placeholder-image): warning under 20 % in "present", under 30 % in "read" (option minShare; only from minSlides = 5 slides).',
   check(deck, report, o) {
     const d = info(deck);
-    const content = d.slides.filter((s) => s.content);
-    if (d.slides.length < num(o, "minSlides", 5) || content.length === 0) return;
+    const continued = sceneContinuations(d);
+    const scenes = d.slides.filter((s) => !continued.has(s));
+    const content = scenes.filter((s) => s.content);
+    if (scenes.length < num(o, "minSlides", 5) || content.length === 0) return;
     const minEdge = num(o, "minEdgeEnergy", 0.02);
     const withEvidence = content.filter((s) => slideHasEvidence(d, s, minEdge)).length;
     const limit = num(o, "minShare", deck.mode === "read" ? 0.3 : 0.2);
@@ -1217,11 +1243,13 @@ const placeholderImage: LintRule<Deck> = {
 
 const imageLayoutMonotony: LintRule<Deck> = {
   name: "image-layout-monotony",
-  description: "More than 3 slides (option maxSlides) with their main picture in the same rectangle (within 2 % of the slide size, option tolerance). Pictures under 8 % of the slide (logos) are ignored.",
+  description: "More than 3 slides (option maxSlides) with their main picture in the same rectangle (within 2 % of the slide size, option tolerance). Pictures under 8 % of the slide (logos) are ignored; slides that continue the previous one by Morph count as one scene.",
   check(deck, report, o) {
     const d = info(deck);
     const tol = num(o, "tolerance", 0.02);
-    const mains = d.slides.flatMap((si) => {
+    // A Morph chain is one scene in several states (a camera move through pictures), so it counts once.
+    const continued = sceneContinuations(d);
+    const mains = d.slides.filter((si) => !continued.has(si)).flatMap((si) => {
       const pic = si.views.filter((v) => v.type === "image" && v.box && area(v.box) >= d.size.w * d.size.h * 0.08).sort((a, b) => area(b.box!) - area(a.box!))[0];
       return pic ? [{ si, box: pic.box! }] : [];
     });

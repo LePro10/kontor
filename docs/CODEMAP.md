@@ -1,6 +1,6 @@
 # CODEMAP – Kontor
 
-Von Hand gepflegt (Stand 2026-11-21). Per Grep durchsuchen, dann gezielt lesen. Abhängigkeiten: opc -> core -> images -> pptx -> cli; core -> render (cli, mcp); mcp (nutzt pptx/docx/xlsx/google/render) -> http. Jedes Paket hat `src/index.ts` (Re-Exports; pptx exportiert u. a. deck, ops, schema, shapes, text, color, image).
+Von Hand gepflegt (Stand 2026-11-21, inkl. Morph-Story-Engine, Auto-Theme, Storylines). Per Grep durchsuchen, dann gezielt lesen. Abhängigkeiten: opc -> core -> images -> pptx -> cli; core -> render (cli, mcp); mcp (nutzt pptx/docx/xlsx/google/render) -> http. Jedes Paket hat `src/index.ts` (Re-Exports; pptx exportiert u. a. deck, ops, schema, shapes, text, color, image).
 
 ## packages/opc
 OPC/ZIP-Schicht und XML-Helfer.
@@ -42,8 +42,12 @@ Operations-Registry und transaktionales execute (Snapshot/Restore bei Fehler).
 
 ### packages/core/src/themes.ts
 Theme-Registry, Farbrollen, Textstile, Raster.
-- COLOR_ROLES, TEXT_STYLES (display/title/heading/lead/body/small/note), LEGACY_TEXT_STYLES (h1, h2 ... -> neue Namen), MOTION (Bewegungs-Tokens), themeForMode(theme, DeckMode), listThemes, getTheme, registerTheme, deriveTheme, fontFitsTarget, MICROSOFT_CLOUD_FONTS, PORTABLE_FONTS, gridColumns, gridRows, seededRandom, hashSeed
+- COLOR_ROLES, TEXT_STYLES (display/title/heading/lead/body/small/note), LEGACY_TEXT_STYLES (h1, h2 ... -> neue Namen), MOTION (Bewegungs-Tokens), themeForMode(theme, DeckMode), listThemes, getTheme, registerTheme, deriveTheme, (Themes: editorial, editorial-paper, swiss, midnight, terra, stage, neu pop, noir, atelier, campus), fontFitsTarget, MICROSOFT_CLOUD_FONTS, PORTABLE_FONTS, gridColumns, gridRows, seededRandom, hashSeed
 - Typen ColorRole, ThemeColors, TextStyleName, LegacyTextStyleName, AnyTextStyleName, DeckMode ("present"|"read"), TextStyle, ThemeGrid, ThemeStyle, MotionTokens, ImageTreatment ("natural"|"mono"|"duotone"|"muted"), FontTarget, ThemeMode, Theme, ThemeOverrides, GridBox
+
+### packages/core/src/theme-suggest.ts
+Theme-Empfehlung aus Thema, Ton und Zweck (Test: core/test/theme-suggest.test.ts).
+- suggestTheme(input): ThemeSuggestion[]; Typen ThemeTone ("bold"|"calm"|"formal"|"playful"|"cinematic"), DeckPurpose ("talk"|"handout"|"pitch"|"lesson"|"report"), ThemeSuggestInput, ThemeSuggestion
 
 ### packages/core/src/chart.ts
 Gemeinsamer DrawingML-Diagramm-Writer (c:chartSpace) für pptx, xlsx, docx.
@@ -101,17 +105,17 @@ Je ein `ImageProvider`.
 - openverse.ts: openverse, OpenverseOptions (ohne Key); commons.ts: commons, commonsLicense, CommonsOptions (Wikimedia, ohne Key); unsplash.ts: unsplash, unsplashColor, UnsplashOptions (Key); pexels.ts: pexels, PexelsOptions (Key); local.ts: localProvider(dir)
 
 ## packages/pptx
-PPTX-Operationen auf Basis von opc + core + images. 30 Ops in ops.ts (Liste per `grep 'name: "' ops.ts`): deck.create/setTheme/setSections/outline/addCredits, slide.add (inkl. replace, animate)/remove/move/duplicate/setBackground/setNotes/setTransition, shape.addText/addShape/addImage/addIcon/setText/update/remove/group/ungroup/align/distribute, table.add/setCell, chart.add, anim.add/clear/preset, image.search.
+PPTX-Operationen auf Basis von opc + core + images. 35 Ops in ops.ts (Liste per `grep 'name: "' ops.ts`): deck.create/setTheme/setSections/outline/addCredits/morphStory, slide.add (inkl. replace, animate)/remove/move/duplicate/setBackground/setNotes/setTransition, shape.addText/addShape/addImage/addIcon/setText/update/remove/group/ungroup/align/distribute, table.add/setCell, chart.add, anim.add/clear/preset, image.search.
 
 ### packages/pptx/src/deck.ts
 Deck- und Slide-Klassen: öffnen/erzeugen/speichern, Slides, Shapes, Theme, Meta.
-- normalizeId, parseName, makeName, toShapeRef, resolveThemeOption; Typen SlideRef, ShapeKind, ShapeRef, DeckTheme, DeckCreateOptions (u. a. mode, seed), ShapeTarget
+- normalizeId, parseName, makeName, toShapeRef, resolveThemeOption(option, hint) (kennt `"auto"` -> suggestTheme; Typ ThemeHint); Typen SlideRef, ShapeKind, ShapeRef, DeckTheme, DeckCreateOptions (u. a. mode, seed, topic, tone, purpose, dark für theme "auto"; Test theme-auto.test.ts), ShapeTarget
 - class Slide: edit, shapes, nextShapeId, findById, label
 - class Deck: static empty, create, open; init, save, snapshot, restore, invalidateTheme, presRoot, slideSize, meta, setMeta, metaJson<T>, setMetaJson (Rezept, Sections, Credits in Dokumenteigenschaften), title, seed, mode (DeckMode), credits, setCredit, masterParts, theme, schemeColor, slides, slide, nextSlideKey, layoutPart, addSlide, registerSlide, collectGarbage, allIds, resolveShape
 
 ### packages/pptx/src/ops.ts
-Operationskatalog (zod-Schema rein, JSON raus). 30 Ops, neu: anim.preset, deck.setSections, deck.outline, deck.addCredits, image.search, shape.addIcon; slide.add kennt replace und animate (Archetyp-Folien). Bildnachweis: pictureChanges/creditLine/slideCredits/withCredits hängen je Verwendung den CC-BY-Änderungshinweis an ("; modified: cropped, greyscale").
-- pptxOps, execute (synchron; mit Bild-/Icon-Ops siehe executeAsync in async.ts); intern: inkOn (lesbare Textfarbe auf Füllung), boxesOf
+Operationskatalog (zod-Schema rein, JSON raus). 35 Ops, neu: deck.morphStory, deck.storyline (Storyline-Vorlage -> Geisterdeck) (Morph-Story-Engine, siehe morph/), anim.preset, deck.setSections, deck.outline, deck.addCredits, image.search, shape.addIcon; slide.add kennt replace und animate (Archetyp-Folien). Bildnachweis: pictureChanges/creditLine/slideCredits/withCredits hängen je Verwendung den CC-BY-Änderungshinweis an ("; modified: cropped, greyscale").
+- EVIDENCE (jetzt exportiert), pptxOps, execute (synchron; mit Bild-/Icon-Ops siehe executeAsync in async.ts); intern: inkOn (lesbare Textfarbe auf Füllung), boxesOf
 
 ### packages/pptx/src/schema.ts
 Gemeinsame zod-Schemas.
@@ -163,7 +167,7 @@ Kompakte Deck-Inspektion.
 - inspectDeck, inspectTitles (Folientitel in Reihenfolge, für Gliederung/Titel-Lint); Typ InspectOptions
 
 ### packages/pptx/src/lint.ts
-PPTX-Lint (42 Regeln, auch für fremde Decks) und Deck-Kennzahlen. Intern: morphStaging() (Morph-Bühnenshapes außerhalb der Folie, von Regel `off-slide` genutzt).
+PPTX-Lint (42 Regeln, auch für fremde Decks) und Deck-Kennzahlen. Intern: morphStaging() (Morph-Bühnenshapes außerhalb der Folie, von Regel `off-slide` genutzt); sceneContinuations(): layout-monotony, rhythm, evidence-ratio zählen eine Morph-Kette (Morph-Übergang + gemeinsame `!!`-Form) als eine Szene; `overlap` ignoriert Texte komplett außerhalb der Folie (Test morph-scene-lint.test.ts).
 - PPTX_LINT_RULES, lintDeck, deckMetrics; Typ DeckMetrics
 
 ### packages/pptx/src/order.ts
@@ -189,6 +193,21 @@ Netzschicht vor dem synchronen, atomaren execute: lädt Bilder/Icons/Suchtreffer
 ### packages/pptx/src/icon.ts
 Icons: kleiner SVG-zu-DrawingML-Konverter für Strich-Icons (Lucide/Tabler) und SVG-Bilder mit PNG-Fallback.
 - parsePathData, parseSvgIcon, iconGeometry, addIcon, addSvgPicture; Typen Segment, SvgPath, SvgIcon, IconOptions, SvgPictureOptions
+
+### packages/pptx/src/morph/schema.ts, morph/story.ts
+Morph-Story-Engine: eine Geschichte (Szenen mit wandernden Formen) wird zu gewöhnlichen Ops mit Morph-Übergang und `!!`-Formen.
+- schema.ts: MorphItemSchema, MorphSceneSchema (discriminatedUnion "kind"), MorphStorySchema; Typen MorphItem, MorphScene, MorphStory, MorphStoryInput
+- story.ts: morphStoryOps(story, theme, slideSize): MorphOp[] (genutzt von Op deck.morphStory); Typ MorphOp
+- Tests: pptx/test/morph-story.test.ts, morph-scene-lint.test.ts
+
+### packages/pptx/src/morph/accordion.ts, gallery.ts, timeline.ts
+Weitere Morph-Ops im Muster der Story-Engine (reine Expansion in primitive Ops): `deck.morphAccordion`, `deck.morphGallery`, `deck.morphTimeline`.
+- MorphAccordionSchema, morphAccordionOps; MorphGallerySchema, morphGalleryOps; MorphTimelineSchema, morphTimelineOps. Tests: packages/pptx/test/morph-{accordion,gallery,timeline}.test.ts. Demos: examples/build-morph-{accordion,gallery,timeline}.ts.
+
+### packages/pptx/src/storylines.ts
+Fertige Storyline-Gerüste (Abschnitte + Folien-Skizzen) für typische Vorträge. Test: storylines.test.ts.
+- STORYLINES, listStorylines, getStoryline(name), describeStorylines, storylineOutline; Typen StorylineSlide, StorylineSection, Storyline
+- Abruf: CLI `describe storylines --type pptx`, MCP `kontor_describe` Topic `storylines`
 
 ### packages/pptx/src/archetypes/index.ts
 23 Layout-Archetypen (je mehrere Varianten, rotiert nach Signatur): blank, title, section, statement, bullets, summary, steps, columns, two-column, image-left, image-right, full-bleed-image, image-row, screenshot, chart, chart-pair, table, kpi, quote, timeline, process, comparison, closing.
@@ -251,7 +270,7 @@ Binary `kontor` mit Befehlen apply, lint, inspect, describe, export (`export <fi
 Argument-Parsing und Befehle (apply nutzt executeAsync).
 - main(argv, io): number (synchron); mainAsync(argv, io): Promise<number> (nötig für apply mit Bildern); Typ CliIo
 - apply: `--offline` (nur Cache), `--cache <dir>` (Default .kontor/cache/images); Schlüssel aus Umgebung und `.env` (loadDotEnv + providersFromEnv aus @kontor/images). inspect: `--titles` (nur Folientitel).
-- Dispatch nach Endung: kindOf, openDoc, emptyDoc, lintAny (pptx/docx/xlsx); apply nutzt je Paket `execute`, Bilder-Netzwerk nur für pptx. `lint --target google` hängt `lintForGoogle(inspect, scanOoxmlFeatures(bytes))` an. inspect docx: `--from --to --outline --max-text`; xlsx: `--sheet --rows --cols` (Textausgabe). `describe --type pptx|docx|xlsx` (docx: ops, templates; xlsx: ops, archetypes).
+- Dispatch nach Endung: kindOf, openDoc, emptyDoc, lintAny (pptx/docx/xlsx); apply nutzt je Paket `execute`, Bilder-Netzwerk nur für pptx. `lint --target google` hängt `lintForGoogle(inspect, scanOoxmlFeatures(bytes))` an. inspect docx: `--from --to --outline --max-text`; xlsx: `--sheet --rows --cols` (Textausgabe). `describe --type pptx|docx|xlsx` (docx: ops, templates; xlsx: ops, archetypes; pptx zusätzlich `describe storylines`).
 - Abhängigkeiten: @kontor/docx, @kontor/xlsx, @kontor/google.
 
 ### packages/cli/src/bin.ts
@@ -262,7 +281,7 @@ Shebang-Einstieg, ruft main auf.
 
 ### packages/mcp/src/tools.ts
 Tool-Liste mit zod-Schema und `run`; von MCP, HTTP und Bibliotheksnutzern geteilt.
-- createKontorTools(options) -> KontorTool[] (kontor_create, kontor_apply, kontor_inspect, kontor_lint, kontor_preview, kontor_export (PDF, atomar, Pfadschutz), kontor_describe; kontor_google_convert/export/apply nur mit Google-Client oder KONTOR_GOOGLE_*), callTool(tools, name, args) (validiert, wirft nie), errorBody, toolJsonSchema, KONTOR_INSTRUCTIONS (Workflow-Text für MCP `instructions`)
+- createKontorTools(options) -> KontorTool[] (kontor_create, kontor_apply, kontor_inspect, kontor_lint, kontor_preview, kontor_export (PDF, atomar, Pfadschutz), kontor_describe (Topic `storylines` neu); kontor_google_convert/export/apply nur mit Google-Client oder KONTOR_GOOGLE_*), callTool(tools, name, args) (validiert, wirft nie), errorBody, toolJsonSchema, KONTOR_INSTRUCTIONS (Workflow-Text für MCP `instructions`)
 - Typen KontorToolsOptions (root, converter, google, env, images, maxFindings), KontorTool, ToolOutput, ToolImage, CallOutcome, ToolErrorBody
 
 ### packages/mcp/src/kinds.ts
@@ -286,7 +305,7 @@ Nur Re-Export aus `@kontor/render` (alte Importpfade bleiben gültig).
 - createKontorHttpServer(options) -> http.Server (nicht gestartet): GET /health, GET /tools (JSON Schema), POST /tools/<name>; Bearer-Token per timingSafeEqual (SHA-256), Body-Limit (Standard 25 MB, 413); Status 200/422/400/401/404/405/500. Typ KontorHttpOptions
 
 ## examples
-Alle Beispiele importieren per Paketname (@kontor/*). Skripte in examples/package.json: `demo:pptx`, `demo:docx`, `demo:xlsx` (nach `pnpm build`).
+Alle Beispiele importieren per Paketname (@kontor/*). Skripte in examples/package.json: `demo:pptx`, `demo:docx`, `demo:xlsx`, `demo:story` (nach `pnpm build`).
 
 ### examples/google-auth.ts, examples/google-convert.ts
 google-auth: einmalige OAuth-Zustimmung (Refresh-Token nach KONTOR_GOOGLE_TOKEN_FILE). google-convert `<file>`: Google-Lint offline, bei gesetzten KONTOR_GOOGLE_*-Variablen Upload, kt:-Zuordnung und PDF-Export.
@@ -296,6 +315,9 @@ Baut 7 Demo-Mappen nach ./out (budget, financial-model, kpi-dashboard, project-t
 
 ### examples/build-demo-decks.ts
 Baut fünf Demo-Decks (terra, swiss, editorial, stage, midnight) nach ./out nur aus JSON-Ops, mit echten Bildern (Openverse/Commons, per { provider, id } fixiert) über executeAsync; Cache `.tmp/images-cache` (KONTOR_OFFLINE=1 = nur Cache); schreibt Kennzahlen nach `out/demo-metrics.json`. Aufruf: `pnpm build && pnpm --filter @kontor/examples demo`.
+
+### examples/build-morph-story.ts
+Baut über `deck.morphStory` nach ./out: story-planeten-pop, story-planeten-noir, story-planeten-swiss, story-rams-atelier, story-abtauchen-noir (.pptx). Skript `demo:story`.
 
 ### examples/build-morph-deck.ts, examples/build-morph-minimal.ts, examples/build-morph-cinematic.ts
 Beispiel-Deck-Builder für Morph-Übergänge (gemeinsame `!!`-Shapenamen je Folie). Schreiben `out/morph-planeten-v2.pptx`, `out/morph-rams.pptx` und `out/morph-abtauchen.pptx`.
@@ -340,3 +362,9 @@ Minimaler PNG-Encoder und Beispielbild.
 - tools/validate – OOXML-Validator (XSD via xmllint + Strukturprüfung): `validate.mjs`, `lib/`, `schemas/`. Akzeptierte Abweichung: `a:buSzPct` (Schema will "50%", PowerPoint schreibt Tausendstel, val 25000..400000).
 - tools/preview – Vorschau-Bilder für pptx/docx/xlsx zur Layout-Kontrolle: `preview.sh`, `montage.py` (LibreOffice -> PDF -> PNG).
 - tools/validate/morph-pairs.py – listet Morph-Übergänge und gemeinsame `!!`-Shapenamen je Folie.
+
+## Nachtrag 2026-11-21 abends
+- docx: neue Vorlagen `one-pager` (packages/docx/src/templates/onepager.ts) und `briefing` (templates/briefing.ts); `doc.create { theme: "auto", topic }`.
+- xlsx: neue Archetypen `comparison-matrix` und `cashflow` in packages/xlsx/src/archetypes.ts.
+- pptx: `deck.storyline` (Op zu storylines.ts), Tests packages/pptx/test/storyline-op.test.ts; examples/build-storyline-deck.ts.
+- docs/design/research-morph-youtube-2.md: zweite, ungeprüfte Technik-Sammlung.

@@ -7,3 +7,4 @@ export * from "./themes.js";
 export * from "./metrics/index.js";
 export * from "./chart.js";
 export * from "./images.js";
+export * from "./theme-suggest.js";

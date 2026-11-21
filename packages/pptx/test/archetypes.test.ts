@@ -66,7 +66,7 @@ const themes = listThemes();
 
 describe("archetype catalogue", () => {
   it("has the expected themes and a content fixture for every archetype", () => {
-    expect(themes.map((t) => (typeof t === "string" ? t : t.name)).sort()).toEqual(["editorial", "editorial-paper", "midnight", "stage", "swiss", "terra"]);
+    expect(themes.map((t) => (typeof t === "string" ? t : t.name)).sort()).toEqual(["atelier", "blueprint", "campus", "editorial", "editorial-paper", "gazette", "midnight", "noir", "pop", "stage", "swiss", "terra"]);
     expect(ARCHETYPE_NAMES.length).toBeGreaterThanOrEqual(13);
     for (const name of ARCHETYPE_NAMES) expect(() => contentFor(name)).not.toThrow();
   });
@@ -213,5 +213,23 @@ describe("archetype content handling", () => {
     const deck = deckWith([{ op: "slide.add", layout: "bullets", content: contentFor("bullets"), animate: true, notes: "Talk track", transition: { type: "fade" } }]);
     expect(slideXml(deck, 1)).toContain("p:timing");
     expect(slideXml(deck, 1)).toContain("p:transition");
+  });
+});
+
+describe("source line language", () => {
+  const chartSlide = (source: string, lang?: string) =>
+    slideXml(deckWith([{ op: "slide.add", layout: "chart", content: { ...contentFor("chart"), source } }], lang ? { lang } : {}), 1);
+
+  it("prefixes Quelle in German decks and Source otherwise", () => {
+    expect(chartSlide("Eurostat, 2025", "de-DE")).toContain("Quelle: Eurostat, 2025");
+    expect(chartSlide("Eurostat, 2025", "de-DE")).not.toContain("Source:");
+    expect(chartSlide("Eurostat, 2025")).toContain("Source: Eurostat, 2025");
+  });
+
+  it("adds no second prefix when the text already has one", () => {
+    const de = chartSlide("Quelle: NASA, 2024", "de-DE");
+    expect(de).toContain("Quelle: NASA, 2024");
+    expect(de).not.toContain("Quelle: Quelle");
+    expect(chartSlide("Source: NASA, 2024")).not.toContain("Source: Source");
   });
 });

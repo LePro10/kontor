@@ -99,6 +99,164 @@ function budget(c: z.output<typeof Budget>, l: Look): Op[] {
   return ops;
 }
 
+// ── comparison matrix ───────────────────────────────────────────────────────
+
+const Matrix = z.strictObject({
+  title: z.string().default("Decision matrix"),
+  subtitle: z.string().optional(),
+  sheet: z.string().default("Matrix"),
+  options: z.array(z.string()).min(2).max(12).default(["Vendor Alpha", "Vendor Beta", "Vendor Gamma"]),
+  criteria: z
+    .array(z.strictObject({ criterion: z.string(), weight: z.number().min(0).max(1), scores: z.array(z.number().int().min(1).max(5)) }))
+    .min(1)
+    .default([
+      { criterion: "Price", weight: 0.3, scores: [4, 3, 5] },
+      { criterion: "Features", weight: 0.25, scores: [3, 5, 3] },
+      { criterion: "Support", weight: 0.2, scores: [5, 3, 2] },
+      { criterion: "Integration", weight: 0.15, scores: [3, 4, 3] },
+      { criterion: "Security", weight: 0.1, scores: [4, 4, 3] },
+    ]),
+});
+
+function matrix(c: z.output<typeof Matrix>, l: Look): Op[] {
+  const s = c.sheet;
+  const k = c.options.length;
+  const n = c.criteria.length;
+  const head = 4;
+  const first = head + 1;
+  const last = head + n;
+  const score = last + 1;
+  const rank = last + 2;
+  const check = last + 4;
+  const o0 = colName(2);
+  const oN = colName(1 + k);
+  const opts = (fn: (col: string) => string) => Array.from({ length: k }, (_, i) => fn(colName(2 + i)));
+  const ops: Op[] = [
+    { op: "sheet.add", name: s, position: 1 },
+    ...title(s, c.title, c.subtitle ?? "Blue cells are inputs: weights and scores from 1 (poor) to 5 (excellent).", 2 + k, l),
+    { op: "cells.set", sheet: s, at: `A${head}`, values: [["Criterion", "Weight", ...c.options], ...c.criteria.map((x) => [x.criterion, x.weight, ...c.options.map((_, i) => x.scores[i] ?? null)])] },
+    { op: "cells.format", sheet: s, range: `A${head}:${oN}${head}`, style: "Header" },
+    { op: "cells.format", sheet: s, range: `B${first}:${oN}${last}`, style: "Input" },
+    { op: "cells.format", sheet: s, range: `B${first}:B${score}`, numberFormat: "0%" },
+    { op: "cells.format", sheet: s, range: `${o0}${first}:${oN}${last}`, align: "center" },
+    { op: "validation.add", sheet: s, range: `${o0}${first}:${oN}${last}`, type: "whole", operator: "between", min: 1, max: 5, error: "Enter a whole score from 1 to 5.", errorTitle: "Score 1-5" },
+    { op: "validation.add", sheet: s, range: `B${first}:B${last}`, type: "decimal", operator: "between", min: 0, max: 1, error: "Enter a weight between 0% and 100%." },
+    { op: "cells.set", sheet: s, at: `A${score}`, values: [
+      ["Weighted score", `=SUM(B${first}:B${last})`, ...opts((col) => `=ROUND(SUMPRODUCT($B$${first}:$B$${last},${col}${first}:${col}${last}),4)`)],
+      ["Rank", null, ...opts((col) => `=1+COUNTIF($${o0}$${score}:$${oN}$${score},">"&${col}${score})`)],
+    ] },
+    { op: "cells.format", sheet: s, range: `A${score}:${oN}${score}`, style: "Total" },
+    { op: "cells.format", sheet: s, range: `${o0}${score}:${oN}${score}`, style: "Calculation", align: "center" },
+    { op: "cells.format", sheet: s, range: `${o0}${rank}:${oN}${rank}`, style: "Calculation", align: "center" },
+    { op: "conditionalFormat.add", sheet: s, range: `${o0}${head}:${oN}${rank}`, rule: { type: "formula", formula: `=${o0}$${score}=MAX($${o0}$${score}:$${oN}$${score})`, format: { fill: { color: "#DCEFE3" }, bold: true } } },
+    { op: "cells.set", sheet: s, at: `A${check}`, values: [
+      ["Best option", `=INDEX($${o0}$${head}:$${oN}$${head},MATCH(MAX($${o0}$${score}:$${oN}$${score}),$${o0}$${score}:$${oN}$${score},0))`],
+      ["Weight check", `=IF(ROUND(B${score},6)=1,"OK","Weights must sum to 100%")`],
+    ] },
+    { op: "cells.format", sheet: s, range: `B${check}:B${check + 1}`, style: "Output" },
+    { op: "conditionalFormat.add", sheet: s, range: `B${score}`, rule: { type: "formula", formula: `=ROUND($B$${score},6)<>1`, format: { fontColor: "#B42318", bold: true } } },
+    { op: "name.define", name: "BestOption", ref: `${s}!B${check}` },
+    { op: "freeze", sheet: s, at: `B${first}` },
+    { op: "columns.autofit", sheet: s, columns: `A:${oN}`, min: 14 },
+    { op: "print.setup", sheet: s, orientation: k > 5 ? "landscape" : "portrait", fitToWidth: 1, footer: { left: c.title, right: "Page {page} of {pages}" } },
+  ];
+  return ops;
+}
+
+// ── cashflow ────────────────────────────────────────────────────────────────
+
+const Monthly = z.union([z.number(), z.array(z.number()).length(12)]).describe("One amount for every month or twelve amounts");
+const Cashflow = z.strictObject({
+  title: z.string().default("Cash flow plan"),
+  subtitle: z.string().optional(),
+  sheet: z.string().default("Cashflow"),
+  start: z.string().regex(/^\d{4}-\d{2}$/).default("2026-01").describe("First month, YYYY-MM"),
+  opening: z.number().default(25000).describe("Opening balance of the first month"),
+  receipts: z
+    .array(z.strictObject({ category: z.string(), amounts: Monthly }))
+    .min(1)
+    .default([
+      { category: "Customer payments", amounts: [18000, 16500, 21000, 19500, 22000, 24500, 17000, 15500, 23000, 26000, 28500, 31000] },
+      { category: "Service contracts", amounts: 4200 },
+      { category: "Other income", amounts: [0, 0, 1500, 0, 0, 1500, 0, 0, 1500, 0, 0, 1500] },
+    ]),
+  payments: z
+    .array(z.strictObject({ category: z.string(), amounts: Monthly }))
+    .min(1)
+    .default([
+      { category: "Salaries", amounts: 11500 },
+      { category: "Rent", amounts: 3200 },
+      { category: "Suppliers", amounts: [6000, 5800, 7200, 6900, 7600, 8100, 6400, 6000, 7900, 8600, 9200, 9900] },
+      { category: "Marketing", amounts: [1500, 1500, 4000, 1500, 1500, 6000, 1500, 1500, 4000, 1500, 2500, 5000] },
+      { category: "Taxes", amounts: [0, 0, 5500, 0, 0, 5500, 0, 0, 5500, 0, 0, 5500] },
+    ]),
+  chart: z.boolean().default(true),
+});
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function cashflow(c: z.output<typeof Cashflow>, l: Look): Op[] {
+  const s = c.sheet;
+  const [y0, m0] = c.start.split("-").map(Number) as [number, number];
+  const labels = Array.from({ length: 12 }, (_, i) => {
+    const m = (m0 - 1 + i) % 12;
+    const y = y0 + Math.floor((m0 - 1 + i) / 12);
+    return `${MONTHS[m]} ${String(y).slice(2)}`;
+  });
+  const M = (i: number) => colName(1 + i); // month i (0..11) -> B..M
+  const Y = "N";
+  const head = 4;
+  const open = 5;
+  const rHead = 6;
+  const r0 = rHead + 1;
+  const rN = r0 + c.receipts.length - 1;
+  const rTot = rN + 1;
+  const pHead = rTot + 2;
+  const p0 = pHead + 1;
+  const pN = p0 + c.payments.length - 1;
+  const pTot = pN + 1;
+  const net = pTot + 2;
+  const close = net + 1;
+  const amounts = (a: number | number[]) => (typeof a === "number" ? Array(12).fill(a) : a);
+  const yearSum = (row: number) => `=SUM(B${row}:M${row})`;
+  const ops: Op[] = [
+    { op: "sheet.add", name: s, position: 1 },
+    ...title(s, c.title, c.subtitle ?? "Blue cells are inputs; balances carry over from month to month.", 14, l),
+    { op: "cells.set", sheet: s, at: `A${head}`, values: [["", ...labels, "Year"]] },
+    { op: "cells.format", sheet: s, range: `A${head}:${Y}${head}`, style: "Header" },
+    { op: "cells.format", sheet: s, range: `B${head}:${Y}${head}`, align: "right" },
+    { op: "cells.set", sheet: s, at: `A${open}`, values: [["Opening balance", c.opening, ...Array.from({ length: 11 }, (_, i) => `=${M(i)}${close}`), `=B${open}`]] },
+    { op: "cells.format", sheet: s, range: `B${open}`, style: "Input" },
+    { op: "cells.format", sheet: s, range: `C${open}:${Y}${open}`, style: "Calculation" },
+    { op: "cells.set", sheet: s, at: `A${rHead}`, value: "Receipts", format: { bold: true } },
+    { op: "cells.set", sheet: s, at: `A${r0}`, values: c.receipts.map((x, i) => [x.category, ...amounts(x.amounts), yearSum(r0 + i)]) },
+    { op: "cells.set", sheet: s, at: `A${rTot}`, values: [["Total receipts", ...Array.from({ length: 13 }, (_, i) => `=SUM(${colName(1 + i)}${r0}:${colName(1 + i)}${rN})`)]] },
+    { op: "cells.set", sheet: s, at: `A${pHead}`, value: "Payments", format: { bold: true } },
+    { op: "cells.set", sheet: s, at: `A${p0}`, values: c.payments.map((x, i) => [x.category, ...amounts(x.amounts), yearSum(p0 + i)]) },
+    { op: "cells.set", sheet: s, at: `A${pTot}`, values: [["Total payments", ...Array.from({ length: 13 }, (_, i) => `=SUM(${colName(1 + i)}${p0}:${colName(1 + i)}${pN})`)]] },
+    { op: "cells.set", sheet: s, at: `A${net}`, values: [
+      ["Net cash flow", ...Array.from({ length: 13 }, (_, i) => `=${colName(1 + i)}${rTot}-${colName(1 + i)}${pTot}`)],
+      ["Closing balance", ...Array.from({ length: 12 }, (_, i) => `=${M(i)}${open}+${M(i)}${net}`), `=M${close}`],
+    ] },
+    { op: "cells.format", sheet: s, range: `B${r0}:M${rN}`, style: "Input" },
+    { op: "cells.format", sheet: s, range: `B${p0}:M${pN}`, style: "Input" },
+    { op: "cells.format", sheet: s, range: `A${rTot}:${Y}${rTot}`, style: "Total" },
+    { op: "cells.format", sheet: s, range: `A${pTot}:${Y}${pTot}`, style: "Total" },
+    { op: "cells.format", sheet: s, range: `B${net}:${Y}${net}`, style: "Calculation" },
+    { op: "cells.format", sheet: s, range: `A${close}:${Y}${close}`, style: "Output" },
+    { op: "cells.format", sheet: s, range: `B${open}:${Y}${close}`, numberFormat: "#,##0;[Red]-#,##0" },
+    { op: "cells.format", sheet: s, range: `${Y}${head}:${Y}${close}`, bold: true },
+    { op: "conditionalFormat.add", sheet: s, range: `B${close}:${Y}${close}`, rule: { type: "cellIs", operator: "lessThan", value: 0, format: { fill: { color: "#FDE2E1" }, fontColor: "#B42318", bold: true } } },
+    { op: "name.define", name: "ClosingBalance", ref: `${s}!$${Y}$${close}` },
+    { op: "freeze", sheet: s, at: `B${head + 1}` },
+    { op: "columns.autofit", sheet: s, columns: "A", min: 18 },
+    { op: "columns.setWidth", sheet: s, columns: "B:N", width: 10 },
+    { op: "print.setup", sheet: s, orientation: "landscape", fitToWidth: 1, footer: { left: c.title, right: "Page {page} of {pages}" } },
+  ];
+  if (c.chart) ops.push({ op: "chart.add", sheet: s, type: "line", categories: `B${head}:M${head}`, series: [{ values: `B${close}:M${close}`, name: `A${close}` }], at: `A${close + 3}`, width: 720, height: 240, title: "Closing balance", legend: false, id: "cashflow-chart" });
+  return ops;
+}
+
 // ── financial model ─────────────────────────────────────────────────────────
 
 const Financial = z.strictObject({
@@ -404,6 +562,8 @@ const ARCHETYPES = {
   "project-tracker": { schema: Tracker, build: (c: unknown, l: Look) => tracker(c as z.output<typeof Tracker>, l), summary: "Task table with status dropdown and a weekly Gantt drawn by conditional formatting" },
   invoice: { schema: Invoice, build: (c: unknown, l: Look) => invoice(c as z.output<typeof Invoice>, l), summary: "Invoice with line-item table, tax rate input, totals and print setup" },
   "kpi-dashboard": { schema: Dashboard, build: (c: unknown, l: Look, seed: number) => dashboard(c as z.output<typeof Dashboard>, l, seed), summary: "Data table plus a dashboard sheet with KPI tiles and three live charts" },
+  "comparison-matrix": { schema: Matrix, build: (c: unknown, l: Look) => matrix(c as z.output<typeof Matrix>, l), summary: "Weighted decision matrix: options as columns, 1-5 scores, SUMPRODUCT scores, rank and the best option highlighted" },
+  cashflow: { schema: Cashflow, build: (c: unknown, l: Look) => cashflow(c as z.output<typeof Cashflow>, l), summary: "12-month cash flow plan: receipts and payments by category, carried-over balances, year column and a balance chart" },
   "data-table": { schema: DataTable, build: (c: unknown, l: Look) => dataTable(c as z.output<typeof DataTable>, l), summary: "Raw rows as a clean table: inferred formats, frozen header, autofit" },
 } as const;
 

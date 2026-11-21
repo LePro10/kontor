@@ -184,3 +184,12 @@ describe("chart.add", () => {
     expect(saved.slides()).toHaveLength(1);
   });
 });
+
+describe("chart language", () => {
+  it("writes the deck language into c:lang and no hard-coded en-US", () => {
+    const deck = deckWith([{ op: "slide.add", layout: "blank", key: "c" }, add()], { lang: "de-DE" });
+    const { root } = chartOf(deck);
+    expect(select(root, "c:lang")[0]!.getAttribute("val")).toBe("de-DE");
+    expect(descendants(root, "a:endParaRPr").some((e) => e.getAttribute("lang") === "en-US")).toBe(false);
+  });
+});

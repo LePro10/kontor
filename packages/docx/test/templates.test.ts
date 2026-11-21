@@ -10,7 +10,7 @@ const textOf = (doc: Document, ref: string) => visibleText(resolveBlock(doc, ref
 
 describe("templates", () => {
   it("cover the seven document types, each with a description, variants, ids and a content schema", () => {
-    expect(TEMPLATES.map((t) => t.name)).toEqual(["memo", "report", "letter", "proposal", "invoice", "meeting-notes", "cv"]);
+    expect(TEMPLATES.map((t) => t.name)).toEqual(["memo", "report", "letter", "proposal", "invoice", "meeting-notes", "cv", "one-pager", "briefing"]);
     expect(TEMPLATE_NAMES).toContain("offer");
     for (const t of describeTemplates()) {
       expect(t.variants.length).toBeGreaterThanOrEqual(2);
@@ -204,4 +204,35 @@ describe("templates", () => {
     expect(again.tokens().body.lineHeight).toBe(1);
     expect(make("memo", { subject: "x" }).tokens().body.lineHeight).toBeGreaterThan(1);
   });
+});
+
+describe("one-pager and briefing", () => {
+  const onePager = { title: "LED spart Strom", lead: "Ein Satz.", points: [{ heading: "Eins", text: "Text eins." }, { heading: "Zwei", text: "Text zwei." }, { heading: "Drei", text: "Text drei." }], figures: { rows: [["Leuchten", "48"]], source: "Beispielzahlen" }, contact: "Vorstand", date: "1.1.2027" };
+  const briefing = { title: "LED einführen", author: "Vorstand", recommendation: ["Tauschen."], situation: ["Alt."], options: [{ option: "A", pro: "gut", con: "teuer", cost: "1 €" }, { option: "B", pro: "billig", con: "schwach", cost: "0 €" }], risks: ["Verzug."], steps: [{ task: "Angebote", owner: "Kasse", due: "1.2." }] };
+  for (const theme of ["atelier", "campus", "auto"]) {
+    for (const variant of [0, 1]) {
+      it(`one-pager, ${theme}, variant ${variant}: content in reading order under stable ids, clean lint`, () => {
+        const doc = make("one-pager", onePager, { theme, variant, topic: "LED" });
+        expect(textOf(doc, "kt:title")).toBe("LED spart Strom");
+        expect(textOf(doc, "kt:lead")).toBe("Ein Satz.");
+        for (const id of ["kt:point-1", "kt:point-3", "kt:figures", "kt:source"]) expect(ids(doc)).toContain(id);
+        const text = listBlocks(doc).map((b) => visibleText(b.el)).join("\n");
+        expect(text.indexOf("Eins")).toBeLessThan(text.indexOf("Zwei"));
+        expect(text.indexOf("Zwei")).toBeLessThan(text.indexOf("Drei"));
+        expect(textOf(doc, "kt:source")).toContain("Beispielzahlen");
+        expect([...doc.package.partNames()].some((n) => /footer\d+\.xml$/.test(n) && partText(doc, n).includes("Vorstand"))).toBe(true);
+        expect(lintDocument(doc).filter((f) => f.severity !== "info")).toEqual([]);
+      });
+      it(`briefing, ${theme}, variant ${variant}: recommendation first, tables for options and steps, clean lint`, () => {
+        const doc = make("briefing", briefing, { theme, variant, topic: "LED" });
+        for (const id of ["kt:title", "kt:meta", "kt:recommendation", "kt:situation", "kt:options", "kt:risks", "kt:steps"]) expect(ids(doc)).toContain(id);
+        const blocks = (inspectDocument(doc) as { blocks: { id?: string; rows?: string[][] }[] }).blocks;
+        expect(blocks.find((b) => b.id === "kt:options")!.rows).toHaveLength(3);
+        expect(blocks.find((b) => b.id === "kt:steps")!.rows).toHaveLength(2);
+        const text = listBlocks(doc).map((b) => visibleText(b.el)).join("\n");
+        expect(text.indexOf("Tauschen.")).toBeLessThan(text.indexOf("Alt."));
+        expect(lintDocument(doc).filter((f) => f.severity !== "info")).toEqual([]);
+      });
+    }
+  }
 });

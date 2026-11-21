@@ -9,7 +9,7 @@ import { z } from "zod";
 import { KontorError, listThemes, type Finding } from "@kontor/core";
 import type { ImageProvider } from "@kontor/core";
 import { loadDotEnv, providersFromEnv } from "@kontor/images";
-import { Deck, describeArchetypes, inspectDeck, inspectTitles, pptxOps, PPTX_LINT_RULES } from "@kontor/pptx";
+import { Deck, describeArchetypes, describeStorylines, inspectDeck, inspectTitles, pptxOps, PPTX_LINT_RULES } from "@kontor/pptx";
 import * as docx from "@kontor/docx";
 import * as xlsx from "@kontor/xlsx";
 import * as google from "@kontor/google";
@@ -346,9 +346,9 @@ export function createKontorTools(options: KontorToolsOptions): KontorTool[] {
     name: "kontor_describe",
     title: "Describe catalog",
     description:
-      'Look up what you need instead of guessing: topic "ops" (operation names; pass names for full JSON Schemas), "layouts" (deck slide layouts), "templates" (docx templates / xlsx archetypes), "themes", "rules" (lint rules). type: pptx (default), docx, xlsx, or slides/docs/sheets for native Google ops.',
+      'Look up what you need instead of guessing: topic "ops" (operation names; pass names for full JSON Schemas), "layouts" (deck slide layouts), "templates" (docx templates / xlsx archetypes), "themes", "storylines" (pptx: story templates with one question per chapter and slide, answer them and call deck.outline), "rules" (lint rules). type: pptx (default), docx, xlsx, or slides/docs/sheets for native Google ops.',
     schema: z.object({
-      topic: z.enum(["ops", "layouts", "templates", "themes", "rules"]),
+      topic: z.enum(["ops", "layouts", "templates", "themes", "storylines", "rules"]),
       type: z.enum(["pptx", "docx", "xlsx", "slides", "docs", "sheets"]).optional(),
       names: z.array(z.string()).optional().describe("Full details for these names only"),
     }),
@@ -374,6 +374,10 @@ export function createKontorTools(options: KontorToolsOptions): KontorTool[] {
           break;
         case "themes":
           data = pick(listThemes().map((t) => ({ name: t.name, description: t.description, dark: t.dark, fonts: t.fonts, colors: t.colors })) as Record<string, unknown>[], "name", a.names, (t) => ({ name: t.name, description: t.description, dark: t.dark }));
+          break;
+        case "storylines":
+          if (type !== "pptx") throw new KontorError("invalid_args", "storylines are for pptx");
+          data = pick(describeStorylines() as unknown as { name: string; description: string; slides: number }[], "name", a.names, (x) => ({ name: x.name, summary: firstSentence(x.description), slides: x.slides }));
           break;
         case "rules": {
           const rules =

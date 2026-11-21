@@ -333,7 +333,136 @@ const stage = defineTheme({
   imageTreatment: "natural",
 });
 
-const THEMES = new Map<string, Theme>([editorial, swiss, midnight, terra, stage].map((t) => [t.name, t]));
+const pop = defineTheme({
+  name: "pop",
+  label: "Pop",
+  description: "Loud showcase deck on white: heavy tight grotesque, a saturated trio of ultramarine, signal red and sun yellow, photographs left natural.",
+  dark: false,
+  colors: { bg: "#FFFFFF", surface: "#F2F0EB", text: "#0E0E12", muted: "#4A4A55", accent1: "#1A2FD6", accent2: "#E8392B", accent3: "#FFC21A" },
+  // Arial Black has no exact metric twin, so the weight comes from Arial Bold set very tight and large.
+  fonts: { heading: "Arial", body: "Arial" },
+  scale: {
+    display: { font: "heading", bold: true, lineHeight: 0.92, tracking: -2.4, color: "text" },
+    title: { font: "heading", bold: true, lineHeight: 0.98, tracking: -1.0, color: "text" },
+    heading: { font: "heading", bold: true, lineHeight: 1.1, color: "text" },
+    lead: { font: "body", bold: true, lineHeight: 1.2, color: "accent1" },
+    body: { font: "body", lineHeight: 1.28, color: "text" },
+    small: { font: "body", lineHeight: 1.22, color: "muted" },
+    note: { font: "body", lineHeight: 1.2, color: "muted" },
+  },
+  sizes: { display: 72, title: 40 },
+  style: { heroAlign: "left", decor: "dot", radius: 0, card: "none", hairline: 1.5, bullet: "●", bulletSize: 0.6, sectionFill: "accent", titleImage: "full" },
+  imageTreatment: "natural",
+});
+
+const noir = defineTheme({
+  name: "noir",
+  label: "Noir",
+  description: "Cinematic dark deck on warm near-black: Georgia headlines, Arial text, one amber accent, pictures large and edge to edge.",
+  dark: true,
+  colors: { bg: "#15110E", surface: "#231D19", text: "#F3EDE4", muted: "#A89F94", accent1: "#E8A33D", accent2: "#D9542B", accent3: "#6E655C" },
+  // A serif headline on warm black reads like a film title card; Arial keeps the running text calm.
+  fonts: { heading: "Georgia", body: "Arial" },
+  scale: {
+    display: { font: "heading", lineHeight: 0.98, tracking: -0.5, color: "text" },
+    title: { font: "heading", lineHeight: 1.04, tracking: -0.4, color: "text" },
+    heading: { font: "body", bold: true, lineHeight: 1.15, color: "text" },
+    lead: { font: "body", lineHeight: 1.2, color: "muted" },
+    body: { font: "body", lineHeight: 1.3, color: "text" },
+    small: { font: "body", lineHeight: 1.25, color: "muted" },
+    note: { font: "body", lineHeight: 1.2, color: "muted" },
+  },
+  style: { heroAlign: "left", decor: "none", radius: 0, card: "none", hairline: 0.75, bullet: "–", bulletSize: 1, sectionFill: "surface", titleImage: "full" },
+  imageTreatment: "natural",
+});
+
+const atelier = defineTheme({
+  name: "atelier",
+  label: "Atelier",
+  description: "Quiet functional deck on warm light grey: regular-weight grotesque in black, exactly one orange accent, generous white space, no decoration.",
+  dark: false,
+  colors: { bg: "#EDEBE7", surface: "#E1DED8", text: "#161616", muted: "#54514C", accent1: "#B34700", accent2: "#3B3B3B", accent3: "#9A968F" },
+  // Arial in regular weight: hierarchy through size and space, not through bold.
+  fonts: { heading: "Arial", body: "Arial" },
+  scale: {
+    display: { font: "heading", lineHeight: 0.98, tracking: -1.6, color: "text" },
+    title: { font: "heading", lineHeight: 1.04, tracking: -0.6, color: "text" },
+    heading: { font: "heading", lineHeight: 1.15, color: "text" },
+    lead: { font: "body", lineHeight: 1.22, color: "muted" },
+    body: { font: "body", lineHeight: 1.32, color: "text" },
+    small: { font: "body", lineHeight: 1.25, color: "muted" },
+    note: { font: "body", lineHeight: 1.2, color: "muted" },
+  },
+  grid: { present: { marginX: 80 } },
+  style: { heroAlign: "left", decor: "none", radius: 0, card: "none", hairline: 0.5, bullet: "–", bulletSize: 1, sectionFill: "surface", titleImage: "field" },
+  imageTreatment: "natural",
+});
+
+const campus = defineTheme({
+  name: "campus",
+  label: "Campus",
+  description: "Friendly, factual deck for school and university talks: white ground, deep blue type and accent, one warm orange for the key point.",
+  dark: false,
+  colors: { bg: "#FFFFFF", surface: "#EEF2F8", text: "#10213F", muted: "#4F5B70", accent1: "#1F4FA8", accent2: "#C25E00", accent3: "#8FA6CC" },
+  // Calibri's open forms read well from the back of a classroom; Arial Bold headlines stay sturdy on projectors.
+  fonts: { heading: "Arial", body: "Calibri" },
+  scale: {
+    display: { font: "heading", bold: true, lineHeight: 0.96, tracking: -1.2, color: "text" },
+    title: { font: "heading", bold: true, lineHeight: 1.02, tracking: -0.4, color: "text" },
+    heading: { font: "heading", bold: true, lineHeight: 1.12, color: "accent1" },
+    lead: { font: "body", lineHeight: 1.18, color: "muted" },
+    body: { font: "body", lineHeight: 1.25, color: "text" },
+    small: { font: "body", lineHeight: 1.2, color: "muted" },
+    note: { font: "body", lineHeight: 1.2, color: "muted" },
+  },
+  sizes: { lead: 22, body: 20, small: 15, note: 12 },
+  style: { heroAlign: "left", decor: "none", radius: 0.02, card: "none", hairline: 0.75, bullet: "•", bulletSize: 1, sectionFill: "accent", titleImage: "half" },
+  imageTreatment: "natural",
+});
+
+const gazette = defineTheme({
+  name: "gazette",
+  label: "Gazette",
+  description: "Culture-section deck on warm newsprint: black Times New Roman headlines, Georgia text, one oxblood accent, hairline rules, pictures in black and white.",
+  dark: false,
+  colors: { bg: "#EFE9DA", surface: "#E2DAC5", text: "#111111", muted: "#4A4438", accent1: "#8A1C1C", accent2: "#2B2B2B", accent3: "#8F8670" },
+  // A bold Times headline over Georgia running text reads like a newspaper feature page.
+  fonts: { heading: "Times New Roman", body: "Georgia" },
+  scale: {
+    display: { font: "heading", bold: true, lineHeight: 0.96, tracking: -0.8, color: "text" },
+    title: { font: "heading", bold: true, lineHeight: 1.02, tracking: -0.4, color: "text" },
+    heading: { font: "heading", bold: true, lineHeight: 1.1, color: "text" },
+    lead: { font: "body", lineHeight: 1.22, color: "muted" },
+    body: { font: "body", lineHeight: 1.32, color: "text" },
+    small: { font: "body", lineHeight: 1.25, color: "muted" },
+    note: { font: "body", lineHeight: 1.2, color: "muted" },
+  },
+  style: { heroAlign: "left", decor: "rule", radius: 0, card: "none", hairline: 0.75, bullet: "–", bulletSize: 1, sectionFill: "surface", titleImage: "half" },
+  imageTreatment: "mono",
+});
+
+const blueprint = defineTheme({
+  name: "blueprint",
+  label: "Blueprint",
+  description: "Technical deck on blueprint blue: white Arial type, one signal-yellow accent, hairline rules, no decoration.",
+  dark: true,
+  colors: { bg: "#0F2A52", surface: "#173A6B", text: "#FFFFFF", muted: "#B4C6E4", accent1: "#FFD23F", accent2: "#7FD6FF", accent3: "#5F86BF" },
+  // Arial Bold headlines stay neutral and exact in every renderer; yellow marks the one thing that matters.
+  fonts: { heading: "Arial", body: "Arial" },
+  scale: {
+    display: { font: "heading", bold: true, lineHeight: 0.98, tracking: -0.8, color: "text" },
+    title: { font: "heading", bold: true, lineHeight: 1.04, tracking: -0.4, color: "text" },
+    heading: { font: "heading", bold: true, lineHeight: 1.12, color: "accent1" },
+    lead: { font: "body", lineHeight: 1.2, color: "muted" },
+    body: { font: "body", lineHeight: 1.3, color: "text" },
+    small: { font: "body", lineHeight: 1.25, color: "muted" },
+    note: { font: "body", lineHeight: 1.2, color: "muted" },
+  },
+  style: { heroAlign: "left", decor: "none", radius: 0, card: "none", hairline: 0.5, bullet: "–", bulletSize: 1, sectionFill: "surface", titleImage: "field" },
+  imageTreatment: "natural",
+});
+
+const THEMES = new Map<string, Theme>([editorial, swiss, midnight, terra, stage, pop, noir, atelier, campus, gazette, blueprint].map((t) => [t.name, t]));
 
 export function listThemes(): Theme[] {
   return [...THEMES.values()];

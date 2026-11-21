@@ -3,8 +3,8 @@
  * (slides, shapes, stable ids, theme lookup). The package itself stays the single source of truth.
  */
 import {
-  KontorError, deriveTheme, emuToPt, getTheme, listSome, listThemes, normalizeHex, relativeLuminance, themeForMode,
-  type DeckMode, type ImageCredit, type Theme, type ThemeOverrides, type Transactional,
+  KontorError, deriveTheme, emuToPt, getTheme, listSome, listThemes, normalizeHex, relativeLuminance, suggestTheme, themeForMode,
+  type DeckMode, type DeckPurpose, type ImageCredit, type Theme, type ThemeOverrides, type ThemeTone, type Transactional,
 } from "@kontor/core";
 import {
   NS, OpcPackage, REL, attr, child, children, descendants, h, insertInOrder, is, select, selectOne, setAttrs,
@@ -148,8 +148,14 @@ export interface DeckTheme {
 }
 
 export interface DeckCreateOptions {
-  /** Theme name, a full Theme object, or `{ base, colors, fonts }` overrides. */
+  /** Theme name, "auto" (picked from topic, tone and purpose), a full Theme object, or `{ base, colors, fonts }` overrides. */
   theme?: string | Theme | ({ base?: string } & ThemeOverrides);
+  /** What the deck is about, in a few words; with theme "auto" it decides the theme (default: the title). */
+  topic?: string;
+  tone?: ThemeTone;
+  purpose?: DeckPurpose;
+  /** Only with theme "auto": ask for a dark or a light theme. */
+  dark?: boolean;
   title?: string;
   author?: string;
   /** BCP-47 language tag written to text runs (spell-checking language). */
@@ -169,8 +175,19 @@ export interface ShapeTarget {
   shapeId?: number | undefined;
 }
 
-export function resolveThemeOption(option: DeckCreateOptions["theme"]): Theme {
+/** What theme "auto" decides from. */
+export interface ThemeHint { topic?: string | undefined; tone?: ThemeTone | undefined; purpose?: DeckPurpose | undefined; dark?: boolean | undefined }
+
+export function resolveThemeOption(option: DeckCreateOptions["theme"], hint: ThemeHint = {}): Theme {
+  const auto = (): string => {
+    const input: Parameters<typeof suggestTheme>[0] = { topic: hint.topic ?? "" };
+    if (hint.tone !== undefined) input.tone = hint.tone;
+    if (hint.purpose !== undefined) input.purpose = hint.purpose;
+    if (hint.dark !== undefined) input.dark = hint.dark;
+    return suggestTheme(input)[0]?.theme ?? "editorial";
+  };
   const byName = (name: string): Theme => {
+    if (name === "auto") name = auto();
     const t = getTheme(name);
     if (!t) throw new KontorError("unknown_theme", `unknown theme "${name}"; available themes: ${listSome(listThemes().map((x) => x.name))}`);
     return t;
@@ -215,7 +232,8 @@ export class Deck implements Transactional {
   }
 
   init(options: DeckCreateOptions = {}): void {
-    const theme = resolveThemeOption(options.theme);
+    const hint: ThemeHint = { topic: options.topic ?? options.title, tone: options.tone, purpose: options.purpose, dark: options.dark };
+    const theme = resolveThemeOption(options.theme, hint);
     const mode = options.mode ?? "present";
     const base: Parameters<typeof buildBasePackage>[1] = { lang: options.lang ?? "en-US", seed: options.seed ?? 1, mode, imageEffects: options.imageEffects ?? "drawingml" };
     if (options.title !== undefined) base.title = options.title;

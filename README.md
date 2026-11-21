@@ -43,6 +43,12 @@ kontor describe ops                           # operation catalogue with JSON Sc
 kontor describe ops --type docx               # also: --type xlsx
 ```
 
+Themes include `editorial`, `swiss`, `pop`, `noir`, `atelier` and `campus`. `deck.create` and `doc.create` accept
+`theme: "auto"` plus a `topic`; a keyword heuristic then picks the theme.
+`deck.morphStory` builds a Morph deck from items, scenes (cover, lineup, spotlight, bars, cards, statement, closing)
+and a look (bold, minimal, cinematic) in the theme's colours; see `examples/build-morph-story.ts`
+(`pnpm demo:story` in `examples/`). `deck.outline` works from 8 story templates (`kontor describe storylines --type pptx`).
+
 The file extension picks the package. Exit codes: 0 ok, 1 failed batch or lint errors, 2 usage or I/O problem.
 
 ## Quickstart: library
@@ -103,6 +109,7 @@ Early (0.1, not published). Be skeptical until the verification below is done.
 - All packages are implemented and unit-tested (`pnpm test`), and the demo files pass XSD validation.
 - **Nothing has been verified in a real application yet** (PowerPoint, Word, Excel, Google). Open each demo in the
   target app before relying on it. Animations and morph in particular count as working only after that.
+  Morph has so far not been played in PowerPoint (only structure checks and LibreOffice still images).
 - **The Google integration has never run against the real API.** It is tested with mocked `fetch` only; request shapes
   may need small fixes. See `docs/google-setup.md` and `docs/google-compat.md`.
 - Google conversion loses features (e.g. some image effects, motion paths, content controls); `kt:` id mapping after

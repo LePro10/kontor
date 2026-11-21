@@ -247,6 +247,24 @@ Effekte aus dem Katalog:
 - **Fokusrahmen:** ein Rahmen, der zum aktiven Element wandert.
 - **Balken wächst:** Startwert real, nicht 0, damit der Startzustand lesbar bleibt.
 
+### `deck.morphStory` – dieselbe Bühne für jedes Thema
+
+Die Op baut das Rezept `morph-stage` aus einer Beschreibung, statt aus Koordinaten. Das Schema steht in
+`packages/pptx/src/morph/schema.ts`, Beispiele in `examples/build-morph-story.ts`.
+
+- **Items (2 bis 6):** die wiederkehrenden Objekte der Geschichte. Jedes hat `id`, `label`, auf Wunsch `text`, `value`,
+  `image`. Ohne Bild zeichnet die Engine eine farbige Form.
+- **Szenen:** `cover`, `lineup`, `spotlight`, `bars`, `cards`, `statement`, `closing`. Jede Szene ist ein Zustand der
+  Bühne; zwischen den Szenen läuft Morph.
+- **Look:** `bold` (kräftiges Farbband, schwere Titel), `minimal` (eine ruhige Form, viel Weißraum), `cinematic`
+  (dunkle Bühne, große Bilder).
+- **Theme:** Farben und Schriften kommen aus dem Deck-Theme. Dieselbe Story läuft in jedem Theme.
+
+Regeln für den Inhalt:
+- `bars` braucht `value` an den Items und eine `source`. Die Quelle steht auf der Folie.
+- Titel sind Aussagen, keine Etiketten.
+- Fakten vor dem Bauen gegen die Quelle prüfen. Die Engine prüft keine Inhalte.
+
 ## Übergänge
 
 | Fall | Übergang | Dauer |

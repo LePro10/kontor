@@ -7,6 +7,11 @@ import { Builder, deckRecipe } from "./archetypes/builder.js";
 import { ARCHETYPE_NAMES, ImageCreditSchema, applyArchetype, slideRecords } from "./archetypes/index.js";
 import { addChart, ChartSchema } from "./chart.js";
 import { resolveThemeOption, type Deck, type ShapeRef, type Slide } from "./deck.js";
+import { MorphStorySchema } from "./morph/schema.js";
+import { morphStoryOps } from "./morph/story.js";
+import { MorphAccordionSchema, morphAccordionOps } from "./morph/accordion.js";
+import { MorphGallerySchema, morphGalleryOps } from "./morph/gallery.js";
+import { MorphTimelineSchema, morphTimelineOps } from "./morph/timeline.js";
 import { ORDER } from "./order.js";
 import { Align, Color, Fill, Line, Shadow, SlideRefSchema, Text, VAlign, box, target, textDefaults } from "./schema.js";
 import {
@@ -14,6 +19,7 @@ import {
   renameShape, reorder, requireBox, resolveBox, setBodyOptions, setFill, setLine, setPictureFrame, setRadius, setShadow, ungroupShape, writeXfrm,
 } from "./shapes.js";
 import { addIcon } from "./icon.js";
+import { STORYLINES, storylineOutline } from "./storylines.js";
 import { duplicateSlide, moveSlide, readNotes, removeSlide, setBackground, setNotes } from "./slides.js";
 import { addTable, setCell } from "./table.js";
 import { clrMapAttrs, clrSchemeXml, fontSchemeXml } from "./template.js";
@@ -34,7 +40,7 @@ const ThemeOption = z
       target: z.enum(["portable", "microsoft", "google"]).optional().describe("Where the deck will be opened; decides which fonts are safe (lint font-target)"),
     }),
   ])
-  .describe('Theme name (editorial, swiss, midnight, terra, stage; editorial-paper as a deliberate cream variant) or { base, colors: { accent1: "#0055FF", … }, fonts: { heading, body } }');
+  .describe('Theme name (editorial, swiss, midnight, terra, stage, pop, noir, atelier, campus, gazette, blueprint; editorial-paper as a deliberate cream variant), "auto" (picked from topic, tone, purpose) or { base, colors: { accent1: "#0055FF", … }, fonts: { heading, body } }');
 
 const slideArg = SlideRefSchema.default(-1).describe("Slide index (1-based, -1 = last) or key. Default: the last slide.");
 const bodyOptions = {
@@ -73,6 +79,10 @@ export const pptxOps = new OpRegistry<Deck>().register(
     description: "Create a new, empty 16:9 deck (960 x 540 pt) with a theme. Must be the first operation on an empty deck.",
     schema: z.strictObject({
       theme: ThemeOption.optional(),
+      topic: z.string().max(300).optional().describe('What the deck is about, in a few words. With theme "auto" Kontor picks the theme that fits (default: the title)'),
+      tone: z.enum(["bold", "calm", "formal", "playful", "cinematic"]).optional().describe('Only with theme "auto"'),
+      purpose: z.enum(["talk", "handout", "pitch", "lesson", "report"]).optional().describe('Only with theme "auto"'),
+      dark: z.boolean().optional().describe('Only with theme "auto": ask for a dark (true) or light (false) theme'),
       title: z.string().optional(),
       author: z.string().optional(),
       lang: z.string().optional().describe("Language tag for spell-checking, e.g. en-US, de-DE"),
@@ -93,7 +103,8 @@ export const pptxOps = new OpRegistry<Deck>().register(
     schema: z.strictObject({ theme: ThemeOption }),
     apply(ctx, a) {
       const deck = ctx.doc;
-      const theme = resolveThemeOption(a.theme);
+      // "auto" decides from the title of the deck, like deck.create does without a topic.
+      const theme = resolveThemeOption(a.theme, { topic: deck.title });
       const current = deck.theme();
       const pkg = deck.package;
       const themeRoot = pkg.editXml(current.themePart).documentElement!;
@@ -596,7 +607,7 @@ export const pptxOps = new OpRegistry<Deck>().register(
 
 // ── recipes, story and pictures ────────────────────────────────────────────
 
-const EVIDENCE = ["chart", "image", "table", "quote", "text", "diagram"] as const;
+export const EVIDENCE = ["chart", "image", "table", "quote", "text", "diagram"] as const;
 const KeySchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/);
 
 pptxOps.register(
@@ -702,6 +713,106 @@ pptxOps.register(
       if (a.sections.length > 1) deck.setMetaJson("kontor.sections", sections);
       syncTrackers(deck, ctx.warn);
       return { slides: keys.length, keys, todo: total };
+    },
+  }),
+  op({
+    name: "deck.morphStory",
+    description:
+      'Build a whole Morph sequence from a story: 2 to 6 recurring items (picture or coloured shape) and a list of scenes (cover, lineup, spotlight, bars, cards, statement, closing). One slide per state; a colour band and the items keep their names, so Morph moves them between line-up, hero spot and bars. Colours and fonts come from the deck theme, so the same story works in every theme; look = bold | minimal | cinematic. Appends the slides to the deck.',
+    schema: MorphStorySchema,
+    apply(ctx, a) {
+      const before = ctx.doc.slides().length;
+      const expanded = morphStoryOps(a, ctx.doc.theme().tokens, ctx.doc.slideSize());
+      for (const { op: name, ...args } of expanded) {
+        const def = pptxOps.get(name);
+        const parsed = def?.schema.safeParse(args);
+        if (!def || !parsed?.success) throw new KontorError("morph_story_internal", `deck.morphStory produced an invalid ${name}: ${parsed?.error?.issues[0]?.message ?? "unknown op"}`);
+        def.apply(ctx, parsed.data);
+      }
+      const slides = ctx.doc.slides().slice(before);
+      return { slides: slides.length, keys: slides.map((s) => s.key), ops: expanded.length };
+    },
+  }),
+  op({
+    name: "deck.morphAccordion",
+    description:
+      "Build a Morph accordion: 3 to 5 bars under one title, one slide per bar. On each slide one bar is open (accent colour, heading, text, picture in full height), the others are closed strips; Morph opens and closes them. Colours and fonts come from the theme. Use it for a handful of parallel points (stations, options, product lines) that each deserve a moment.",
+    schema: MorphAccordionSchema,
+    apply(ctx, a) {
+      const before = ctx.doc.slides().length;
+      const expanded = morphAccordionOps(a, ctx.doc.theme().tokens, ctx.doc.slideSize());
+      for (const { op: name, ...args } of expanded) {
+        const def = pptxOps.get(name);
+        const parsed = def?.schema.safeParse(args);
+        if (!def || !parsed?.success) throw new KontorError("morph_accordion_internal", `deck.morphAccordion produced an invalid ${name}: ${parsed?.error?.issues[0]?.message ?? "unknown op"}`);
+        def.apply(ctx, parsed.data);
+      }
+      const slides = ctx.doc.slides().slice(before);
+      return { slides: slides.length, keys: slides.map((s) => s.key), ops: expanded.length };
+    },
+  }),
+  op({
+    name: "deck.morphTimeline",
+    description:
+      "Build a Morph timeline: one track with a dot per station (3 to 8). The first and the last slide show the whole track with all stations; in between one slide per station, on which the track moves to the top, the station takes a wide slot and its marker grows into a large figure above the heading and text. Morph moves the dots and markers. Colours and fonts come from the theme. Use it for a sequence in time or in steps: write each heading as a claim, keep markers short (year, step, figure).",
+    schema: MorphTimelineSchema,
+    apply(ctx, a) {
+      const before = ctx.doc.slides().length;
+      const expanded = morphTimelineOps(a, ctx.doc.theme().tokens, ctx.doc.slideSize());
+      for (const { op: name, ...args } of expanded) {
+        const def = pptxOps.get(name);
+        const parsed = def?.schema.safeParse(args);
+        if (!def || !parsed?.success) throw new KontorError("morph_timeline_internal", `deck.morphTimeline produced an invalid ${name}: ${parsed?.error?.issues[0]?.message ?? "unknown op"}`);
+        def.apply(ctx, parsed.data);
+      }
+      const slides = ctx.doc.slides().slice(before);
+      return { slides: slides.length, keys: slides.map((s) => s.key), ops: expanded.length };
+    },
+  }),
+  op({
+    name: "deck.storyline",
+    description:
+      'Start a deck from a storyline template (pitch, decision, status-report, lesson, research-findings, product-launch, project-review, story). Each template asks one question per chapter and per slide (see describe storylines); answer every question with one full sentence, in the order of the template. Kontor then builds the ghost deck exactly like deck.outline, with the evidence type of each slide taken from the template. Optional slides may be null.',
+    schema: z.strictObject({
+      storyline: z.enum(STORYLINES.map((x) => x.name) as [string, ...string[]]),
+      message: z.string().min(1).describe("The one answer of the deck, as a sentence (answers the messageQuestion of the template)"),
+      title: z.string().min(1).optional().describe("Title of the deck; default: the message"),
+      meta: z.string().optional().describe("Sender and date for the title slide"),
+      sections: z
+        .array(
+          z.strictObject({
+            claim: z.string().min(1).describe("Answer to the question of the chapter, as a sentence"),
+            title: z.string().min(1).optional().describe("Short chapter name for divider and tracker"),
+            slides: z.array(z.string().nullable()).describe("One sentence per slide of the chapter, in template order; null leaves an optional slide out"),
+          }),
+        )
+        .min(1),
+    }),
+    apply(ctx, a) {
+      const sections = a.sections.map((x) => ({ claim: x.claim, ...(x.title ? { title: x.title } : {}), slides: x.slides.map((c) => c ?? undefined) }));
+      const outline = storylineOutline(a.storyline, { message: a.message, ...(a.title ? { title: a.title } : {}), ...(a.meta ? { meta: a.meta } : {}), sections });
+      const def = pptxOps.get("deck.outline");
+      const parsed = def?.schema.safeParse(outline);
+      if (!def || !parsed?.success) throw new KontorError("storyline_internal", `deck.storyline produced an invalid outline: ${parsed?.error?.issues[0]?.message ?? "deck.outline is missing"}`);
+      return def.apply(ctx, parsed.data);
+    },
+  }),
+  op({
+    name: "deck.morphGallery",
+    description:
+      "Build a Morph camera move through 3 to 6 pictures: the first slide shows all pictures as a grid under the title, then one slide per picture on which Morph grows it to the full slide (optionally closer, with zoom and focus) while its caption becomes the title on a dark field; the last slide returns to the grid. The other pictures wait beside the slide and come in from the side. Every picture needs alt text and a one-sentence caption.",
+    schema: MorphGallerySchema,
+    apply(ctx, a) {
+      const before = ctx.doc.slides().length;
+      const expanded = morphGalleryOps(a, ctx.doc.theme().tokens, ctx.doc.slideSize());
+      for (const { op: name, ...args } of expanded) {
+        const def = pptxOps.get(name);
+        const parsed = def?.schema.safeParse(args);
+        if (!def || !parsed?.success) throw new KontorError("morph_gallery_internal", `deck.morphGallery produced an invalid ${name}: ${parsed?.error?.issues[0]?.message ?? "unknown op"}`);
+        def.apply(ctx, parsed.data);
+      }
+      const slides = ctx.doc.slides().slice(before);
+      return { slides: slides.length, keys: slides.map((s) => s.key), ops: expanded.length };
     },
   }),
   op({

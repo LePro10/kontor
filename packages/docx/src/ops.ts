@@ -31,7 +31,7 @@ const ThemeOption = z
       fonts: z.strictObject({ heading: z.string(), body: z.string() }).partial().optional(),
     }),
   ])
-  .describe('Theme name (editorial, swiss, midnight, terra) or { base, colors: { accent1: "#0055FF", … }, fonts: { heading, body } }');
+  .describe('Theme name (editorial, swiss, midnight, terra, atelier, campus, …), "auto" (a light theme picked from topic or title) or { base, colors: { accent1: "#0055FF", … }, fonts: { heading, body } }');
 
 const Margins = z
   .strictObject({ top: Length, right: Length, bottom: Length, left: Length, header: Length.describe("Distance of the header from the top edge"), footer: Length.describe("Distance of the footer from the bottom edge") })
@@ -206,6 +206,7 @@ export const docxOps: OpRegistry<Document> = new OpRegistry<Document>().register
     description: `Create a new document with a complete style sheet from a theme. Must be the first operation on an empty document. "template" builds a ready structure with placeholder ids (${TEMPLATE_NAMES.join(", ")}).`,
     schema: z.strictObject({
       theme: ThemeOption.optional(),
+      topic: z.string().max(300).optional().describe('What the document is about, in a few words. With theme "auto" Kontor picks a light theme that fits (default: the title)'),
       paper: z.enum(["a4", "letter"]).optional().describe("Default: letter for en-US/en-CA, otherwise a4"),
       landscape: z.boolean().optional(),
       margins: Margins.optional(),
@@ -240,7 +241,7 @@ export const docxOps: OpRegistry<Document> = new OpRegistry<Document>().register
     description: "Switch fonts, colors and the typographic styles of the document by rewriting the theme part and the Kontor-owned styles. Text that uses styles follows; direct formatting stays as it is.",
     schema: z.strictObject({ theme: ThemeOption }),
     apply(ctx, a) {
-      const theme = resolveThemeOption(a.theme);
+      const theme = resolveThemeOption(a.theme, ctx.doc.title);
       const res = applyTheme(ctx.doc, theme);
       if (listBlocks(ctx.doc).length > 0) ctx.warn("directly formatted text (explicit sizes, fonts, colors) keeps its formatting; everything set through styles follows the new theme");
       return { theme: theme.name, ...res };
