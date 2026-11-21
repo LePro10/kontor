@@ -58,10 +58,10 @@ const TITLE_Y = 40;
 const TOP = 128;
 /** Slots relative to the active card: -1 (previous), 0 (active), +1, +2. */
 const SLOT: Record<number, Box> = {
-  [-1]: { x: 72, y: 168, w: 144, h: 170 },
-  0: { x: 240, y: 128, w: 250, h: 250 },
-  1: { x: 514, y: 158, w: 160, h: 190 },
-  2: { x: 698, y: 178, w: 128, h: 150 },
+  [-1]: { x: 56, y: 161, w: 150, h: 180 },
+  0: { x: 222, y: 122, w: 290, h: 258 },
+  1: { x: 528, y: 146, w: 200, h: 210 },
+  2: { x: 744, y: 171, w: 160, h: 160 },
 };
 // Every slot has its own size: the row reads as depth, not as a grid of equal cards.
 const PARK_LEFT: Box = { x: -170, y: 188, w: 110, h: 130 },

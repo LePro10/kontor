@@ -10,6 +10,7 @@
     "demo:pptx": "node dist/build-demo-decks.js",
     "demo:story": "node dist/build-morph-story.js",
     "demo:showcase": "node dist/build-showcase.js",
+    "demo:showcase2": "node dist/build-showcase-planeten.js",
     "demo:timeline": "node dist/build-morph-timeline.js",
     "demo:accordion": "node dist/build-morph-accordion.js",
     "demo:gallery": "node dist/build-morph-gallery.js",
