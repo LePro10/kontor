@@ -96,9 +96,9 @@ export function morphTimelineOps(spec: MorphTimeline, theme: Theme, slideSize: {
   const whens = spec.stations.map((s) => s.when);
   const labels = spec.stations.map((s) => s.label);
   const markerSize = common(whens, heading, true, overviewSlot - 8, 36, [20, 16, 14], (size) => (size === 14 ? 2 : 1), 1.1);
-  const figureSize = common(whens, heading, figureBold, W, 96, [80, 64, 48], () => 1, 1);
-  const headingSize = common(labels, heading, titleBold, W, 92, [40, 32, 28], () => 2, 1.08);
-  const textSize = common(spec.stations.map((s) => s.text), body, false, 660, 120, [20, 18], () => 5, 1.3);
+  const figureSize = common(whens, heading, figureBold, W, 80, [72, 64, 56], () => 1, 1);
+  const headingSize = common(labels, heading, titleBold, W, 88, [40, 36, 32], () => 2, 1.08);
+  const textSize = common(spec.stations.map((s) => s.text), body, false, 640, 120, [24, 22, 20], () => 4, 1.3);
   const labelSize = common(labels, body, false, overviewSlot - 12, 96, [20, 16, 14], () => 4, 1.2);
   // The overview carries the headings only when the slide stays light; the station slides show them anyway.
   const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
@@ -137,7 +137,7 @@ export function morphTimelineOps(spec: MorphTimeline, theme: Theme, slideSize: {
       if (active !== null && j === active) {
         // The marker of the active station becomes the large figure of the slide.
         const size = figureSize;
-        ops.push({ op: "shape.addText", ...on, id, morphKey: id, text: s.when, x: n(X), y: n(170), w: n(W), h: n(96), size: pt(size), font: heading, color: c.accent1, align: "left", bold: figureBold, lineHeight: 1, inset: 0, autofit: "none", valign: "top" });
+        ops.push({ op: "shape.addText", ...on, id, morphKey: id, text: s.when, x: n(X), y: n(162), w: n(W), h: n(80), size: pt(size), font: heading, color: c.accent1, align: "left", bold: figureBold, lineHeight: 1, inset: 0, autofit: "none", valign: "top" });
         return;
       }
       const overview = active === null;
@@ -153,9 +153,9 @@ export function morphTimelineOps(spec: MorphTimeline, theme: Theme, slideSize: {
 
     if (station) {
       const size = headingSize;
-      ops.push({ op: "shape.addText", ...on, id: "tl-title", morphKey: "tl-title", placeholder: "title", text: station.label, x: n(X), y: n(278), w: n(W), h: n(92), size: pt(size), font: heading, color: c.text, align: "left", bold: titleBold, lineHeight: 1.08, inset: 0, autofit: "none", valign: "top" });
-      const textW = 660;
-      ops.push({ op: "shape.addText", ...on, id: `${key}.text`, text: station.text, x: n(X), y: n(384), w: n(textW), h: n(120), size: pt(textSize), font: body, color: c.text, align: "left", bold: false, lineHeight: 1.3, inset: 0, autofit: "none", valign: "top" });
+      ops.push({ op: "shape.addText", ...on, id: "tl-title", morphKey: "tl-title", placeholder: "title", text: station.label, x: n(X), y: n(254), w: n(W), h: n(88), size: pt(size), font: heading, color: c.text, align: "left", bold: titleBold, lineHeight: 1.08, inset: 0, autofit: "none", valign: "top" });
+      const textW = 640;
+      ops.push({ op: "shape.addText", ...on, id: `${key}.text`, text: station.text, x: n(X), y: n(358), w: n(textW), h: n(120), size: pt(textSize), font: body, color: c.text, align: "left", bold: false, lineHeight: 1.3, inset: 0, autofit: "none", valign: "top" });
     } else {
       const size = fitSize(spec.title, heading, titleBold, W, 120, [40, 32, 28], 2, 1.05);
       ops.push({ op: "shape.addText", ...on, id: "tl-title", morphKey: "tl-title", placeholder: "title", text: spec.title, x: n(X), y: n(56), w: n(W), h: n(120), size: pt(size), font: heading, color: c.text, align: "left", bold: titleBold, lineHeight: 1.05, inset: 0, autofit: "none", valign: "top" });

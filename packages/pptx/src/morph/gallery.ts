@@ -65,14 +65,16 @@ const GAP = 12;
 const SHADE_H = 132;
 const PARK_GAP = 40;
 
-/** The overview: one row for up to four pictures, two rows above that; every row fills the width. */
+/** The overview: one row for up to four pictures, two rows above that; all tiles are the same size, a shorter row is centred. */
 function grid(count: number): Box[] {
   const rows = count <= 4 ? [count] : [Math.ceil(count / 2), count - Math.ceil(count / 2)];
   const h = (GRID_BOTTOM - GRID_TOP - (rows.length - 1) * GAP) / rows.length;
+  const widest = Math.max(...rows);
+  const w = (W - (widest - 1) * GAP) / widest; // one tile size for all rows
   const out: Box[] = [];
   rows.forEach((n, r) => {
-    const w = (W - (n - 1) * GAP) / n;
-    for (let i = 0; i < n; i++) out.push({ x: X + i * (w + GAP), y: GRID_TOP + r * (h + GAP), w, h });
+    const x0 = X + (W - (n * w + (n - 1) * GAP)) / 2; // shorter rows are centred
+    for (let i = 0; i < n; i++) out.push({ x: x0 + i * (w + GAP), y: GRID_TOP + r * (h + GAP), w, h });
   });
   return out;
 }

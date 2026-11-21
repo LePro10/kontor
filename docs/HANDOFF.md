@@ -35,6 +35,7 @@ Alle Phasen 1–5 sind fertig; am Abend des 21.11. kamen Story-Engine, 4 Themes,
 pnpm install && pnpm build                  # tsc -b
 pnpm test 2>&1 | tail -40                   # vitest, alle Pakete
 cd examples && pnpm demo:pptx && pnpm demo:docx && pnpm demo:xlsx     # schreibt nach out/ (KONTOR_OFFLINE=1: nur Cache)
+cd examples && pnpm demo:story && pnpm demo:accordion && pnpm demo:gallery && pnpm demo:timeline && pnpm demo:storyline   # out/story-*.pptx, out/storyline-*.pptx
 for f in out/*.{pptx,docx,xlsx}; do node tools/validate/validate.mjs -q "$f"; done
 tools/preview/preview.sh out/demo-swiss.pptx .tmp/preview/swiss      # LibreOffice-Vorschau
 node packages/cli/dist/bin.js inspect out/demo-swiss.pptx --titles
@@ -91,7 +92,7 @@ Arbeitet auf dem lokalen Branch `morph-story-engine` (nicht gepusht).
 - **`deck.morphTimeline` (neu):** Stationen auf einer Spur, je Folie eine Station groß. `packages/pptx/src/morph/timeline.ts`, Demo → `out/story-abtauchen-zeitleiste.pptx`.
 - **Storyline-Demo ohne Morph:** `examples/build-storyline-deck.ts` → `out/storyline-lesson-tageslaenge.pptx` (Storyline `lesson`, Theme per `auto` = campus, 15 Folien).
 - **Word:** neue Vorlagen `one-pager` und `briefing` (`packages/docx/src/templates/`), Beispiele `out/docx-onepager.docx`, `out/docx-briefing.docx` mit fiktiven Zahlen.
-- **Deutsche Decks:** Quellenzeilen beginnen mit „Quelle:“. Dezimalkomma in Diagramm-Beschriftungen ist offen.
+- **Deutsche Decks:** Quellenzeilen beginnen mit „Quelle:“. Diagramm-Formatcodes tragen ein Sprach-Tag (`[$-407]General`, `packages/pptx/src/chart.ts` `localizedFormat`), LibreOffice zeigt damit „1,03“. **In PowerPoint prüfen:** öffnet `out/storyline-lesson-tageslaenge.pptx` ohne Reparaturdialog, Folie 10 mit Komma?
 - **Demo-Decks:** `examples/build-morph-story.ts` (`pnpm demo:story`) schreibt `out/story-planeten-pop.pptx`, `story-planeten-noir.pptx`, `story-planeten-swiss.pptx` (ohne Bilder), `story-rams-atelier.pptx`, `story-abtauchen-noir.pptx`. Nur Fakten aus den älteren, geprüften Skripten.
 - **6 neue Themes:** `pop`, `noir`, `atelier`, `campus`, `gazette`, `blueprint` in `packages/core/src/themes.ts` (jetzt 12).
 - **Excel:** neue Archetypen `comparison-matrix` und `cashflow` (`packages/xlsx/src/archetypes.ts`), Beispiele `out/demo-comparison-matrix.xlsx`, `out/demo-cashflow.xlsx`.
@@ -100,7 +101,8 @@ Arbeitet auf dem lokalen Branch `morph-story-engine` (nicht gepusht).
 - **`doc.create { theme: "auto", topic }`:** wählt für Word-Dokumente das passende helle Theme.
 - **Lint:** `layout-monotony`, `rhythm`, `evidence-ratio` und `image-layout-monotony` zählen eine Morph-Kette als eine Szene (mindestens zwei gemeinsame `!!`-Formen); `overlap` ignoriert geparkte Texte.
 - **Unabhängige Durchsicht (Fable, nur lesend):** vier Befunde, alle eingearbeitet: `setTheme { theme: "auto" }` nimmt den Titel, `deck.storyline` lehnt zu viele Antworten ab, `value` darf nicht negativ sein, Szenen-Erkennung im Lint enger.
-- **Stand:** `pnpm test` 1446 grün, 3 übersprungen (51 Dateien); `npx tsc -b` sauber; 13 neue Dateien in `out/` gültig (`tools/validate`).
+- **Stand:** `pnpm test` 1447 grün, 3 übersprungen (51 Dateien); `npx tsc -b` sauber; 13 neue Dateien in `out/` gültig (`tools/validate`).
+- **Nicht gemacht:** Kein Tutorial-Video wurde angesehen. Der Abgleich mit `anti-slop.md` lief über den Lint und meine Durchsicht der Standbilder, nicht Regel für Regel von Hand.
 - **Ehrlich:** Die Engine-Decks sind sauber und einheitlich, aber schlichter als die von Hand gebauten Showcases (`morph-planeten`, `morph-abtauchen`). Gesehen nur als Standbilder in LibreOffice; kein Morph ist je in PowerPoint gelaufen.
 - **Recherche:** Die Engine stützt sich auf `docs/design/research-morph-youtube.md`. Eine zweite Sammlung aus Suchergebnissen (Videos nicht angesehen) liegt in `docs/design/research-morph-youtube-2.md`.
 - **Abnahme in M365 (Bildschirmpräsentation):**
@@ -110,7 +112,7 @@ Arbeitet auf dem lokalen Branch `morph-story-engine` (nicht gepusht).
   - `story-abtauchen-akkordeon`: jeder Übergang (Leiste klappt auf, Bildstreifen wächst zum Bild)
   - `story-abtauchen-galerie`: 1→2 (Kachel wächst zum Vollbild), 2→3 (nächstes Bild kommt von der Seite), 5→6 (zurück ins Raster)
   - `story-abtauchen-zeitleiste`: 1→2 (Spur rückt nach oben, Punkt wird groß), 2→3 (Punkt wandert)
-- **Offen in der Engine:** Bei 5 bis 6 Items bleibt unter der Reihe Platz frei; lange Cover-Titel im Look cinematic fallen auf 32 pt; Balkenfolie mit 14-pt-Beschriftung; Galerie führt Bilder im Nachweis teils doppelt; Zeitleiste lässt auf Stationsfolien unten Fläche frei.
+- **Offen in der Engine:** Cover im Look cinematic mit sehr langem Titel nicht eigens geprüft; im Look bold reicht ein einzeiliger Spotlight-Titel nah an die Bandkante; Galerie führt Bilder im Nachweis teils doppelt (Raster und Vollbild sind verschieden zugeschnitten); Raster mit 5 Bildern nach der letzten Änderung nicht in der Vorschau angesehen.
 - **Nächste Ideen:**
   - Weitere Techniken aus der zweiten Recherche (Ziffern-Zähler, Navigationsleiste, Spotlight)
   - Scheiben ohne Bild durch Icons (`shape.addIcon`) ersetzen

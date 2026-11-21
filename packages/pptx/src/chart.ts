@@ -134,12 +134,22 @@ export function chartTones(colors: { bg: string; muted: string; accent1: string 
   };
 }
 
+const LCID: Record<string, string> = { de: "407", "de-AT": "C07", "de-CH": "807", fr: "40C", es: "C0A", it: "410", nl: "413", pt: "816", "pt-BR": "416" };
+
+/** LibreOffice ignores c:lang for number formats; a locale tag makes it use the deck language's decimal mark. Format syntax stays en-US. */
+export function localizedFormat(format: string, lang: string): string {
+  if (format.includes("[$-")) return format;
+  const id = LCID[lang] ?? LCID[lang.split("-")[0] ?? ""];
+  return id ? `[$-${id}]${format}` : format;
+}
+
 export function chartXml(o: ChartOptions, lang: string, relId: string, tones: ChartTones = { neutral: NEUTRAL, steps: STEPS }): string {
   const { neutral, steps } = tones;
   const n = o.categories.length;
   const round = o.type === "pie" || o.type === "donut";
   const series = round ? o.series.slice(0, 1) : o.series;
-  const format = o.numberFormat ?? "General";
+  const rawFormat = o.numberFormat ?? "General";
+  const format = localizedFormat(rawFormat, lang);
   const labels = o.labels ?? false;
   const stacked = !!o.stacked && !round;
   const legend = o.legend ?? (round || series.length > 1);
@@ -160,7 +170,7 @@ export function chartXml(o: ChartOptions, lang: string, relId: string, tones: Ch
     .map((s, i) => {
       const col = columnLetter(i + 1);
       const head = `<c:idx val="${i}"/><c:order val="${i}"/><c:tx>${strRef(`${SHEET}!$${col}$1`, [s.name])}</c:tx>`;
-      const val = `<c:val>${numRef(`${SHEET}!$${col}$2:$${col}$${n + 1}`, s.values, format)}</c:val>`;
+      const val = `<c:val>${numRef(`${SHEET}!$${col}$2:$${col}$${n + 1}`, s.values, rawFormat)}</c:val>`;
       if (o.type === "line") {
         const quiet = highlighted && hlSeries >= 0 && i !== hlSeries;
         const stroke = `<c:spPr><a:ln w="${quiet ? 19050 : 28575}" cap="rnd">${solid(seriesColor(i))}<a:round/></a:ln></c:spPr>`;
@@ -202,10 +212,10 @@ export function chartXml(o: ChartOptions, lang: string, relId: string, tones: Ch
   } else if (o.type === "line") {
     plot = `<c:lineChart><c:grouping val="${stacked ? "stacked" : "standard"}"/><c:varyColors val="0"/>${ser}${dLbls(labels, { format, pos: "t", size: fs })}<c:marker val="1"/>${axIds}</c:lineChart>${axes}`;
   } else if (o.type === "pie") {
-    plot = `<c:pieChart><c:varyColors val="1"/>${ser}${dLbls(labels, { format: o.numberFormat ?? "0%", pos: "inEnd", size: fs, percent: o.numberFormat === undefined, inside: true })}<c:firstSliceAng val="0"/></c:pieChart>`;
+    plot = `<c:pieChart><c:varyColors val="1"/>${ser}${dLbls(labels, { format: localizedFormat(o.numberFormat ?? "0%", lang), pos: "inEnd", size: fs, percent: o.numberFormat === undefined, inside: true })}<c:firstSliceAng val="0"/></c:pieChart>`;
   } else {
     // Doughnut labels have no dLblPos at all in the schema. Labels sit on the slices, set in the background color.
-    plot = `<c:doughnutChart><c:varyColors val="1"/>${ser}${dLbls(labels, { format: o.numberFormat ?? "0%", size: fs, percent: o.numberFormat === undefined, inside: true })}<c:firstSliceAng val="0"/><c:holeSize val="62"/></c:doughnutChart>`;
+    plot = `<c:doughnutChart><c:varyColors val="1"/>${ser}${dLbls(labels, { format: localizedFormat(o.numberFormat ?? "0%", lang), size: fs, percent: o.numberFormat === undefined, inside: true })}<c:firstSliceAng val="0"/><c:holeSize val="62"/></c:doughnutChart>`;
   }
 
   const title = o.title

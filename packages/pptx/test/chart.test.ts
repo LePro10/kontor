@@ -193,3 +193,13 @@ describe("chart language", () => {
     expect(descendants(root, "a:endParaRPr").some((e) => e.getAttribute("lang") === "en-US")).toBe(false);
   });
 });
+
+describe("localized chart number formats", () => {
+  it("adds a locale tag to label formats for de-DE only", async () => {
+    const { localizedFormat } = await import("../src/chart.js");
+    expect(localizedFormat("General", "de-DE")).toBe("[$-407]General");
+    expect(localizedFormat("0.00", "de-AT")).toBe("[$-C07]0.00");
+    expect(localizedFormat("0.00", "en-US")).toBe("0.00");
+    expect(localizedFormat("[$-409]0.0", "de-DE")).toBe("[$-409]0.0");
+  });
+});

@@ -40,7 +40,7 @@ Animationen und Morph gelten erst ab dem Zustand **app** als „funktioniert“.
 | pptx | `shape.update` für Bilder: `zoom`/`focus` (Kamera im Rahmen, Morph animiert den Zuschnitt), `opacity`, Neu-Zuschnitt bei anderem Seitenverhältnis statt Verzerren; `park` (Form knapp neben die Folie) | ✓ | ✓ | |
 | core | Schriftmaße Arial Black und Impact (angenähert über Arial Bold, Faktor gemessen; Überlaufprüfung rechnet sicher) | ✓ | – | |
 | pptx | `deck.addCredits` passt lange Bildnachweise in die Folie (small → note) | ✓ | ✓ | |
-| pptx | Deutsche Decks: Quellenzeilen der Archetypen beginnen mit „Quelle:“ (Decksprache `de`), Diagramm-Textstile ohne festes `en-US`. Offen: Datenbeschriftungen zeigen in LibreOffice weiter „1.03“ statt „1,03“ | ✓ | ✓ | |
+| pptx | Deutsche Decks: Quellenzeilen der Archetypen beginnen mit „Quelle:“ (Decksprache `de`), Diagramm-Textstile ohne festes `en-US`; Achsen und Datenbeschriftungen tragen ein Sprach-Tag im Formatcode (`[$-407]General`), damit LibreOffice „1,03“ zeigt. Wie PowerPoint das Tag behandelt, ist ungeprüft | ✓ | ✓ | |
 | pptx | Tabellen | ✓ | ✓ | |
 | pptx | Charts (Säule, Balken, Linie, Kreis, Donut) mit eingebettetem Excel ³ | ✓ | ✓ | |
 | docx | Dokument erzeugen/öffnen, `doc.setTheme`, vollständige styles.xml aus dem Theme (Normal, Heading 1–4, Title, Subtitle, Quote, Caption, List Paragraph, TOC 1–3, Tabellen-Styles) | ✓ | ✓ | |

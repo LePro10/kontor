@@ -110,7 +110,7 @@ function itemOf(ctx: Ctx, id: string, where: string): MorphItem {
 
 /** The band as a panel on one side. bold: oversized and slightly slanted; minimal: a quiet tinted field; cinematic: a darkened field behind the picture, the stage keeps one tone. */
 function panel(look: Look, side: "left" | "right", slant: number): Box {
-  if (look === "cinematic") return side === "right" ? { x: 500, y: 0, w: 460, h: H, rotation: 0 } : { x: 0, y: 0, w: 460, h: H, rotation: 0 };
+  if (look === "cinematic") return side === "right" ? { x: 576, y: 0, w: 384, h: H, rotation: 0 } : { x: 0, y: 0, w: 384, h: H, rotation: 0 };
   if (look === "minimal") return side === "right" ? { x: 620, y: 0, w: 340, h: H, rotation: 0 } : { x: 0, y: 0, w: 340, h: H, rotation: 0 };
   return side === "right" ? { x: 548, y: -90, w: 560, h: 720, rotation: slant } : { x: -148, y: -90, w: 560, h: 720, rotation: slant };
 }
@@ -140,7 +140,7 @@ function bodyText(ctx: Ctx, id: string, text: string, box: { x: number; y: numbe
 function lineupBoxes(ctx: Ctx, scale: "equal" | "value", cy: number, maxD: number, x0 = M, x1 = W - M): { boxes: Map<string, Box>; slot: number; d: number } {
   const items = ctx.story.items;
   const slot = (x1 - x0) / items.length;
-  const d = Math.max(28, Math.min(maxD, slot - 28));
+  const d = Math.max(28, Math.min(maxD, slot - 12));
   const top = Math.max(0, ...items.map((it) => Math.max(it.value ?? 0, 0)));
   const boxes = new Map<string, Box>();
   items.forEach((it, i) => {
@@ -159,11 +159,11 @@ function emptyState(ctx: Ctx, scene: MorphScene, band: State["band"], bg = ctx.p
 function heroLayout(ctx: Ctx, side: "left" | "right", item: MorphItem | undefined): { hero: Box; text: { x: number; w: number } } {
   const look = ctx.story.look;
   const card = item?.imageShape === "card" && item.image !== undefined;
-  const d = look === "cinematic" ? 400 : look === "minimal" ? 250 : 330;
-  const cx = side === "right" ? (look === "cinematic" ? 730 : look === "minimal" ? 790 : 716) : look === "cinematic" ? 230 : look === "minimal" ? 170 : 244;
+  const d = look === "cinematic" ? 330 : look === "minimal" ? 250 : 330;
+  const cx = side === "right" ? (look === "cinematic" ? 768 : look === "minimal" ? 790 : 716) : look === "cinematic" ? 192 : look === "minimal" ? 170 : 244;
   const hero = card ? { x: cx - d * 0.4, y: H / 2 - d * 0.55, w: d * 0.8, h: d * 1.1 } : sq(cx, H / 2, d);
   // bold: the slanted band leaves more room than a straight panel, the text column uses it.
-  const text = side === "right" ? { x: M, w: look === "minimal" ? 500 : look === "bold" ? 460 : 424 } : { x: look === "minimal" ? 404 : look === "bold" ? 452 : 480, w: look === "minimal" ? 500 : look === "bold" ? 452 : 424 };
+  const text = side === "right" ? { x: M, w: look === "minimal" ? 500 : look === "bold" ? 460 : 504 } : { x: look === "minimal" ? 404 : look === "bold" ? 452 : 416, w: look === "minimal" ? 500 : look === "bold" ? 452 : 488 };
   return { hero, text };
 }
 
@@ -215,8 +215,8 @@ function lineup(ctx: Ctx, scene: Extract<MorphScene, { kind: "lineup" }>): State
   const detailH = Math.max(0, ...details.map((f) => (f ? f.h + 2 : 0)));
   const under = 14 + rowH * (stagger ? 2 : 1) + detailH;
   // The row with its labels sits in the optical middle of the room under the heading, as large as that room allows.
-  const room = { top: head + 28, bottom: H - 44 };
-  const d0 = Math.max(60, Math.min(176, slot - 28, room.bottom - room.top - under));
+  const room = { top: head + 28, bottom: H - 56 };
+  const d0 = Math.max(60, Math.min(200, slot - 12, room.bottom - room.top - under));
   const cy = Math.round(room.top + (room.bottom - room.top - d0 - under) * 0.5 + d0 / 2);
   Object.assign(s.band, line(cy));
   const { boxes, d } = lineupBoxes(ctx, scene.scale, cy, d0);
@@ -280,7 +280,7 @@ function bars(ctx: Ctx, scene: Extract<MorphScene, { kind: "bars" }>): State[] {
   const top = Math.max(t.bottom + 26, 150);
   const bottom = H - 62;
   const rowH = Math.min(88, (bottom - top) / rows.length);
-  const barH = Math.max(12, Math.min(26, rowH - 34));
+  const barH = Math.max(12, Math.min(26, rowH - 42));
   const max = Math.max(...rows.map((it) => Math.max(it.value!, 0)), 1e-9);
   const strong = contrastRatio(color, p.stage) >= 1.5 ? color : p.ink;
   const quiet = story.look === "cinematic" ? blend(p.ink, p.stage, 0.62) : blend(p.ink, p.stage, 0.72);
@@ -291,12 +291,12 @@ function bars(ctx: Ctx, scene: Extract<MorphScene, { kind: "bars" }>): State[] {
     s.items.set(it.id, { box: sq(side / 2, cy, d) });
     const w = Math.max(3, (Math.max(it.value!, 0) / max) * 470);
     const on = !scene.highlight || scene.highlight === it.id;
-    const barY = cy - barH / 2 + 10;
+    const barY = cy - barH / 2 + 14;
     s.bars.set(it.id, { box: { x: x0, y: barY, w, h: barH }, color: on ? strong : quiet });
-    const lf = fit(it.label, p.body, true, 470, [14], 1);
+    const lf = fit(it.label, p.body, true, 470, [18], 1);
     s.texts.push({ id: `label-${it.id}`, text: it.label, box: { x: x0, y: barY - lf.h - 2, w: 470, h: lf.h }, size: lf.size, font: p.body, color: p.ink, bold: true, lineHeight: 1.15, morph: true });
     const value = it.valueLabel ?? `${formatNumber(it.value!, story.language)}${scene.unit ? ` ${scene.unit}` : ""}`;
-    const vf = fit(value, p.body, on, 150, [14], 1);
+    const vf = fit(value, p.body, on, 150, [18], 1);
     s.texts.push({ id: `value-${it.id}`, text: value, box: { x: x0 + w + 10, y: barY + (barH - vf.h) / 2, w: 150, h: vf.h }, size: vf.size, font: p.body, color: on ? p.ink : p.muted, bold: on, lineHeight: 1.15 });
   });
   const prefix = story.language === "de" ? "Quelle" : "Source";
@@ -435,7 +435,7 @@ export function morphStoryOps(story: MorphStory, theme: Theme, slideSize: { w: n
   const ctx: Ctx = { story, p: paletteFor(theme, story), index, spot: 0, spotTitle: story.look === "minimal" ? 44 : 56 };
   const { p } = ctx;
   // Spotlights are one series: they share a title size, so the heading does not jump between them.
-  const spotW = story.look === "minimal" ? 500 : story.look === "bold" ? 452 : 424;
+  const spotW = story.look === "minimal" ? 500 : story.look === "bold" ? 452 : 488;
   for (const scene of story.scenes) {
     if (scene.kind !== "spotlight") continue;
     const text = scene.title ?? story.items[index.get(scene.item) ?? 0]?.label ?? "";
