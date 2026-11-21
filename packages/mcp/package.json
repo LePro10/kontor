@@ -1,0 +1,40 @@
+{
+  "name": "@kontor/mcp",
+  "version": "0.1.0",
+  "description": "Kontor MCP server (stdio) and the transport-neutral agent tool surface",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tools": {
+      "types": "./dist/tools.d.ts",
+      "default": "./dist/tools.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "kontor-mcp": "./dist/bin.js"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@kontor/opc": "workspace:*",
+    "@kontor/core": "workspace:*",
+    "@kontor/images": "workspace:*",
+    "@kontor/pptx": "workspace:*",
+    "@kontor/docx": "workspace:*",
+    "@kontor/xlsx": "workspace:*",
+    "@kontor/google": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "^4.0.0",
+    "@kontor/render": "workspace:*"
+  }
+}

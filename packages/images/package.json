@@ -1,0 +1,15 @@
+{
+  "name": "@kontor/images",
+  "version": "0.1.0",
+  "description": "Picture sources (Openverse, Wikimedia Commons, Unsplash, Pexels), cache, curation and pixel operations for Kontor",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": { "build": "tsc -b" },
+  "dependencies": { "@kontor/core": "workspace:*", "jpeg-js": "^0.4.4", "pngjs": "^7.0.0" },
+  "optionalDependencies": { "@resvg/resvg-wasm": "^2.6.2" },
+  "devDependencies": { "@types/pngjs": "^6.0.5" }
+}

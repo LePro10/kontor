@@ -1,0 +1,22 @@
+{
+  "name": "@kontor/examples",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "demo": "node dist/build-demo-decks.js",
+    "demo:pptx": "node dist/build-demo-decks.js",
+    "demo:docx": "node dist/build-demo-docs.js",
+    "demo:xlsx": "node dist/build-demo-workbooks.js"
+  },
+  "dependencies": {
+    "@kontor/core": "workspace:*",
+    "@kontor/docx": "workspace:*",
+    "@kontor/google": "workspace:*",
+    "@kontor/images": "workspace:*",
+    "@kontor/pptx": "workspace:*",
+    "@kontor/xlsx": "workspace:*"
+  }
+}

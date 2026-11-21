@@ -1,0 +1,13 @@
+{
+  "name": "@kontor/pptx",
+  "version": "0.1.0",
+  "description": "Create and patch PowerPoint decks through typed operations",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": { "build": "tsc -b" },
+  "dependencies": { "@kontor/opc": "workspace:*", "@kontor/core": "workspace:*", "@kontor/images": "workspace:*", "zod": "^4.0.0" }
+}

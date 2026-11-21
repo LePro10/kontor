@@ -1,0 +1,118 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`sheets (route B) > maps values, formulas, formats and names to one batchUpdate (snapshot) 1`] = `
+[
+  {
+    "requests": [
+      {
+        "updateCells": {
+          "fields": "userEnteredValue",
+          "rows": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Total",
+                  },
+                },
+                {
+                  "userEnteredValue": {
+                    "formulaValue": "=SUM(Revenue)",
+                  },
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 3.5,
+                  },
+                },
+                {
+                  "userEnteredValue": {
+                    "boolValue": true,
+                  },
+                },
+                {},
+                {
+                  "userEnteredValue": {
+                    "stringValue": "=not a formula",
+                  },
+                },
+              ],
+            },
+          ],
+          "start": {
+            "columnIndex": 0,
+            "rowIndex": 4,
+            "sheetId": 0,
+          },
+        },
+      },
+      {
+        "repeatCell": {
+          "cell": {
+            "userEnteredFormat": {
+              "backgroundColorStyle": {
+                "rgbColor": {
+                  "blue": 0.8,
+                  "green": 0.9333,
+                  "red": 1,
+                },
+              },
+              "horizontalAlignment": "CENTER",
+              "numberFormat": {
+                "pattern": "#,##0 €",
+                "type": "CURRENCY",
+              },
+              "textFormat": {
+                "bold": true,
+              },
+            },
+          },
+          "fields": "userEnteredFormat.textFormat.bold,userEnteredFormat.backgroundColorStyle,userEnteredFormat.horizontalAlignment,userEnteredFormat.numberFormat",
+          "range": {
+            "endColumnIndex": 2,
+            "endRowIndex": 1,
+            "sheetId": 0,
+            "startColumnIndex": 0,
+            "startRowIndex": 0,
+          },
+        },
+      },
+      {
+        "addNamedRange": {
+          "namedRange": {
+            "name": "kt_sales_total",
+            "range": {
+              "endColumnIndex": 2,
+              "endRowIndex": 5,
+              "sheetId": 0,
+              "startColumnIndex": 1,
+              "startRowIndex": 4,
+            },
+          },
+        },
+      },
+      {
+        "updateCells": {
+          "fields": "userEnteredValue",
+          "rows": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "numberValue": 42,
+                  },
+                },
+              ],
+            },
+          ],
+          "start": {
+            "columnIndex": 1,
+            "rowIndex": 4,
+            "sheetId": 0,
+          },
+        },
+      },
+    ],
+  },
+]
+`;

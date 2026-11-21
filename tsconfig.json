@@ -1,0 +1,17 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/opc" },
+    { "path": "packages/core" },
+    { "path": "packages/images" },
+    { "path": "packages/render" },
+    { "path": "packages/pptx" },
+    { "path": "packages/xlsx" },
+    { "path": "packages/docx" },
+    { "path": "packages/cli" },
+    { "path": "packages/google" },
+    { "path": "packages/mcp" },
+    { "path": "packages/http" },
+    { "path": "examples" }
+  ]
+}

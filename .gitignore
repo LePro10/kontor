@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tsbuildinfo
+out/
+.tmp/
+.DS_Store
+.env
+tools/validate/schemas/

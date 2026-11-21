@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "rootDir": ".", "outDir": "dist" },
+  "include": ["*.ts"],
+  "references": [{ "path": "../packages/core" }, { "path": "../packages/pptx" }, { "path": "../packages/images" }, { "path": "../packages/xlsx" }, { "path": "../packages/docx" }, { "path": "../packages/google" }]
+}

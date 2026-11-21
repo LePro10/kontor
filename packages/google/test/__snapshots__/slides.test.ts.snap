@@ -1,0 +1,237 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`slides (route B) > maps operations to one batchUpdate (snapshot) with revision guard and stores derived IDs 1`] = `
+{
+  "requests": [
+    {
+      "createSlide": {
+        "insertionIndex": 2,
+        "objectId": "kt:s3",
+        "slideLayoutReference": {
+          "predefinedLayout": "TITLE_ONLY",
+        },
+      },
+    },
+    {
+      "createShape": {
+        "elementProperties": {
+          "pageObjectId": "kt:s3",
+          "size": {
+            "height": {
+              "magnitude": 80,
+              "unit": "PT",
+            },
+            "width": {
+              "magnitude": 600,
+              "unit": "PT",
+            },
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 40,
+            "translateY": 40,
+            "unit": "PT",
+          },
+        },
+        "objectId": "kt:s3_claim",
+        "shapeType": "TEXT_BOX",
+      },
+    },
+    {
+      "insertText": {
+        "insertionIndex": 0,
+        "objectId": "kt:s3_claim",
+        "text": "Margins up",
+      },
+    },
+    {
+      "updateTextStyle": {
+        "fields": "fontSize,bold,foregroundColor",
+        "objectId": "kt:s3_claim",
+        "style": {
+          "bold": true,
+          "fontSize": {
+            "magnitude": 32,
+            "unit": "PT",
+          },
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "blue": 0.2,
+                "green": 0.1333,
+                "red": 0.0667,
+              },
+            },
+          },
+        },
+        "textRange": {
+          "type": "ALL",
+        },
+      },
+    },
+    {
+      "updateParagraphStyle": {
+        "fields": "alignment",
+        "objectId": "kt:s3_claim",
+        "style": {
+          "alignment": "CENTER",
+        },
+        "textRange": {
+          "type": "ALL",
+        },
+      },
+    },
+    {
+      "createImage": {
+        "elementProperties": {
+          "pageObjectId": "g_s1",
+          "size": {
+            "height": {
+              "magnitude": 50,
+              "unit": "PT",
+            },
+            "width": {
+              "magnitude": 50,
+              "unit": "PT",
+            },
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 10,
+            "translateY": 10,
+            "unit": "PT",
+          },
+        },
+        "objectId": "kt:logo",
+        "url": "https://example.com/logo.png",
+      },
+    },
+    {
+      "updatePageElementAltText": {
+        "description": "Logo",
+        "objectId": "kt:logo",
+      },
+    },
+    {
+      "deleteText": {
+        "objectId": "g_title",
+        "textRange": {
+          "type": "ALL",
+        },
+      },
+    },
+    {
+      "insertText": {
+        "insertionIndex": 0,
+        "objectId": "g_title",
+        "text": "Revenue grew 14 %",
+      },
+    },
+    {
+      "replaceAllText": {
+        "containsText": {
+          "matchCase": true,
+          "text": "Q3",
+        },
+        "pageObjectIds": [
+          "g_s1",
+        ],
+        "replaceText": "Q4",
+      },
+    },
+    {
+      "updatePageElementTransform": {
+        "applyMode": "ABSOLUTE",
+        "objectId": "g_box",
+        "transform": {
+          "scaleX": 3,
+          "scaleY": 2,
+          "shearX": 0,
+          "shearY": 0,
+          "translateX": 120,
+          "translateY": 300,
+          "unit": "PT",
+        },
+      },
+    },
+    {
+      "updateShapeProperties": {
+        "fields": "shapeBackgroundFill.solidFill.color,outline.outlineFill.solidFill.color,outline.weight",
+        "objectId": "g_box",
+        "shapeProperties": {
+          "outline": {
+            "outlineFill": {
+              "solidFill": {
+                "color": {
+                  "rgbColor": {
+                    "blue": 0,
+                    "green": 0,
+                    "red": 0,
+                  },
+                },
+              },
+            },
+            "weight": {
+              "magnitude": 2,
+              "unit": "PT",
+            },
+          },
+          "shapeBackgroundFill": {
+            "solidFill": {
+              "color": {
+                "rgbColor": {
+                  "blue": 0,
+                  "green": 1,
+                  "red": 0,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    {
+      "createShape": {
+        "elementProperties": {
+          "pageObjectId": "g_s2",
+          "size": {
+            "height": {
+              "magnitude": 30,
+              "unit": "PT",
+            },
+            "width": {
+              "magnitude": 30,
+              "unit": "PT",
+            },
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 1,
+            "translateY": 2,
+            "unit": "PT",
+          },
+        },
+        "objectId": "kt:dot",
+        "shapeType": "ELLIPSE",
+      },
+    },
+    {
+      "updateShapeProperties": {
+        "fields": "shapeBackgroundFill.propertyState",
+        "objectId": "kt:dot",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "propertyState": "NOT_RENDERED",
+          },
+        },
+      },
+    },
+  ],
+  "writeControl": {
+    "requiredRevisionId": "rev-1",
+  },
+}
+`;
