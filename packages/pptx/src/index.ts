@@ -23,4 +23,5 @@ export { morphStoryOps, type MorphOp } from "./morph/story.js";
 export { MorphAccordionSchema, morphAccordionOps, type MorphAccordion, type MorphAccordionInput } from "./morph/accordion.js";
 export { MorphGallerySchema, morphGalleryOps, type MorphGallery, type MorphGalleryInput } from "./morph/gallery.js";
 export { MorphTimelineSchema, morphTimelineOps, type MorphTimeline, type MorphTimelineInput } from "./morph/timeline.js";
+export { MorphCarouselSchema, morphCarouselOps, type MorphCarousel, type MorphCarouselInput } from "./morph/carousel.js";
 export * from "./storylines.js";

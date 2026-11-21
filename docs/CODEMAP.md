@@ -105,7 +105,7 @@ Je ein `ImageProvider`.
 - openverse.ts: openverse, OpenverseOptions (ohne Key); commons.ts: commons, commonsLicense, CommonsOptions (Wikimedia, ohne Key); unsplash.ts: unsplash, unsplashColor, UnsplashOptions (Key); pexels.ts: pexels, PexelsOptions (Key); local.ts: localProvider(dir)
 
 ## packages/pptx
-PPTX-Operationen auf Basis von opc + core + images. 35 Ops in ops.ts (Liste per `grep 'name: "' ops.ts`): deck.create/setTheme/setSections/outline/addCredits/morphStory, slide.add (inkl. replace, animate)/remove/move/duplicate/setBackground/setNotes/setTransition, shape.addText/addShape/addImage/addIcon/setText/update/remove/group/ungroup/align/distribute, table.add/setCell, chart.add, anim.add/clear/preset, image.search.
+PPTX-Operationen auf Basis von opc + core + images. 36 Ops in ops.ts (Liste per `grep 'name: "' ops.ts`): deck.create/setTheme/setSections/outline/addCredits/morphStory, slide.add (inkl. replace, animate)/remove/move/duplicate/setBackground/setNotes/setTransition, shape.addText/addShape/addImage/addIcon/setText/update/remove/group/ungroup/align/distribute, table.add/setCell, chart.add, anim.add/clear/preset, image.search.
 
 ### packages/pptx/src/deck.ts
 Deck- und Slide-Klassen: öffnen/erzeugen/speichern, Slides, Shapes, Theme, Meta.
@@ -114,7 +114,7 @@ Deck- und Slide-Klassen: öffnen/erzeugen/speichern, Slides, Shapes, Theme, Meta
 - class Deck: static empty, create, open; init, save, snapshot, restore, invalidateTheme, presRoot, slideSize, meta, setMeta, metaJson<T>, setMetaJson (Rezept, Sections, Credits in Dokumenteigenschaften), title, seed, mode (DeckMode), credits, setCredit, masterParts, theme, schemeColor, slides, slide, nextSlideKey, layoutPart, addSlide, registerSlide, collectGarbage, allIds, resolveShape
 
 ### packages/pptx/src/ops.ts
-Operationskatalog (zod-Schema rein, JSON raus). 35 Ops, neu: deck.morphStory, deck.storyline (Storyline-Vorlage -> Geisterdeck) (Morph-Story-Engine, siehe morph/), anim.preset, deck.setSections, deck.outline, deck.addCredits, image.search, shape.addIcon; slide.add kennt replace und animate (Archetyp-Folien). Bildnachweis: pictureChanges/creditLine/slideCredits/withCredits hängen je Verwendung den CC-BY-Änderungshinweis an ("; modified: cropped, greyscale").
+Operationskatalog (zod-Schema rein, JSON raus). 36 Ops, neu: deck.morphStory, deck.storyline (Storyline-Vorlage -> Geisterdeck) (Morph-Story-Engine, siehe morph/), anim.preset, deck.setSections, deck.outline, deck.addCredits, image.search, shape.addIcon; slide.add kennt replace und animate (Archetyp-Folien). Bildnachweis: pictureChanges/creditLine/slideCredits/withCredits hängen je Verwendung den CC-BY-Änderungshinweis an ("; modified: cropped, greyscale").
 - EVIDENCE (jetzt exportiert), pptxOps, execute (synchron; mit Bild-/Icon-Ops siehe executeAsync in async.ts); intern: inkOn (lesbare Textfarbe auf Füllung), boxesOf
 
 ### packages/pptx/src/schema.ts
@@ -200,8 +200,8 @@ Morph-Story-Engine: eine Geschichte (Szenen mit wandernden Formen) wird zu gewö
 - story.ts: morphStoryOps(story, theme, slideSize): MorphOp[] (genutzt von Op deck.morphStory); Typ MorphOp
 - Tests: pptx/test/morph-story.test.ts, morph-scene-lint.test.ts
 
-### packages/pptx/src/morph/accordion.ts, gallery.ts, timeline.ts
-Weitere Morph-Ops im Muster der Story-Engine (reine Expansion in primitive Ops): `deck.morphAccordion`, `deck.morphGallery`, `deck.morphTimeline`.
+### packages/pptx/src/morph/accordion.ts, gallery.ts, timeline.ts, carousel.ts
+Weitere Morph-Ops im Muster der Story-Engine (reine Expansion in primitive Ops): `deck.morphAccordion`, `deck.morphGallery`, `deck.morphTimeline`, `deck.morphCarousel` (MorphCarouselSchema, morphCarouselOps; Test morph-carousel.test.ts). Alle Bausteine zusammen: examples/build-showcase.ts.
 - MorphAccordionSchema, morphAccordionOps; MorphGallerySchema, morphGalleryOps; MorphTimelineSchema, morphTimelineOps. Tests: packages/pptx/test/morph-{accordion,gallery,timeline}.test.ts. Demos: examples/build-morph-{accordion,gallery,timeline}.ts.
 
 ### packages/pptx/src/storylines.ts

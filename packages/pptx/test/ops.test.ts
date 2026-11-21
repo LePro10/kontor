@@ -920,9 +920,9 @@ describe("batch semantics", () => {
     expect(e.hint).toContain("chart.add");
   });
 
-  it("registers all 35 operations", async () => {
+  it("registers all 36 operations", async () => {
     const { pptxOps } = await import("../src/index.js");
-    expect(pptxOps.names()).toHaveLength(35);
+    expect(pptxOps.names()).toHaveLength(36);
     for (const n of ["anim.preset", "deck.setSections", "deck.outline", "deck.addCredits", "image.search", "shape.addIcon", "deck.morphStory", "deck.storyline", "deck.morphAccordion"]) expect(pptxOps.names()).toContain(n);
   });
 

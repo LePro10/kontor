@@ -12,6 +12,7 @@ import { morphStoryOps } from "./morph/story.js";
 import { MorphAccordionSchema, morphAccordionOps } from "./morph/accordion.js";
 import { MorphGallerySchema, morphGalleryOps } from "./morph/gallery.js";
 import { MorphTimelineSchema, morphTimelineOps } from "./morph/timeline.js";
+import { MorphCarouselSchema, morphCarouselOps } from "./morph/carousel.js";
 import { ORDER } from "./order.js";
 import { Align, Color, Fill, Line, Shadow, SlideRefSchema, Text, VAlign, box, target, textDefaults } from "./schema.js";
 import {
@@ -763,6 +764,24 @@ pptxOps.register(
         const def = pptxOps.get(name);
         const parsed = def?.schema.safeParse(args);
         if (!def || !parsed?.success) throw new KontorError("morph_timeline_internal", `deck.morphTimeline produced an invalid ${name}: ${parsed?.error?.issues[0]?.message ?? "unknown op"}`);
+        def.apply(ctx, parsed.data);
+      }
+      const slides = ctx.doc.slides().slice(before);
+      return { slides: slides.length, keys: slides.map((s) => s.key), ops: expanded.length };
+    },
+  }),
+  op({
+    name: "deck.morphCarousel",
+    description:
+      "Build a Morph carousel: a row of 3 to 8 cards (picture or coloured field) under one title. One slide per card; the active card stands large, its neighbours smaller beside it, the next one waits off the slide. Morph moves every card one slot on from slide to slide. Label and text of the active card stand under the row.",
+    schema: MorphCarouselSchema,
+    apply(ctx, a) {
+      const before = ctx.doc.slides().length;
+      const expanded = morphCarouselOps(a, ctx.doc.theme().tokens, ctx.doc.slideSize());
+      for (const { op: name, ...args } of expanded) {
+        const def = pptxOps.get(name);
+        const parsed = def?.schema.safeParse(args);
+        if (!def || !parsed?.success) throw new KontorError("morph_carousel_internal", `deck.morphCarousel produced an invalid ${name}: ${parsed?.error?.issues[0]?.message ?? "unknown op"}`);
         def.apply(ctx, parsed.data);
       }
       const slides = ctx.doc.slides().slice(before);

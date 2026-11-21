@@ -69,6 +69,8 @@ MORPH DECKS (the file holds Morph transitions; PowerPoint plays them, PDF and Li
 - deck.morphGallery { title, pictures: [{ id, image, alt, caption }] }: a grid of 3 to 6 pictures; each
   slide grows one picture to full bleed with its caption. deck.morphTimeline { title, stations:
   [{ id, when, label, text }] }: 3 to 8 stations on a track; each slide enlarges one station.
+- deck.morphCarousel { title, cards: [{ id, label, text, image? }] }: 3 to 8 cards in a row; each
+  slide moves the next card into the large middle position.
 - Example (look it up with kontor_describe { topic: "ops", names: ["deck.morphStory"] }):
   { "op": "deck.morphStory", "look": "minimal",
     "items": [

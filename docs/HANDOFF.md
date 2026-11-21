@@ -35,7 +35,7 @@ Alle Phasen 1–5 sind fertig; am Abend des 21.11. kamen Story-Engine, 4 Themes,
 pnpm install && pnpm build                  # tsc -b
 pnpm test 2>&1 | tail -40                   # vitest, alle Pakete
 cd examples && pnpm demo:pptx && pnpm demo:docx && pnpm demo:xlsx     # schreibt nach out/ (KONTOR_OFFLINE=1: nur Cache)
-cd examples && pnpm demo:story && pnpm demo:accordion && pnpm demo:gallery && pnpm demo:timeline && pnpm demo:storyline   # out/story-*.pptx, out/storyline-*.pptx
+cd examples && pnpm demo:story && pnpm demo:accordion && pnpm demo:gallery && pnpm demo:timeline && pnpm demo:carousel && pnpm demo:showcase && pnpm demo:storyline   # out/story-*.pptx, out/storyline-*.pptx
 for f in out/*.{pptx,docx,xlsx}; do node tools/validate/validate.mjs -q "$f"; done
 tools/preview/preview.sh out/demo-swiss.pptx .tmp/preview/swiss      # LibreOffice-Vorschau
 node packages/cli/dist/bin.js inspect out/demo-swiss.pptx --titles
@@ -90,6 +90,9 @@ Arbeitet auf dem lokalen Branch `morph-story-engine` (nicht gepusht).
 - **`deck.morphAccordion` (neu):** 3 bis 5 Leisten, je Folie klappt eine auf. `packages/pptx/src/morph/accordion.ts`, Demo `examples/build-morph-accordion.ts` → `out/story-abtauchen-akkordeon.pptx`. In der Vorschau das stärkste der neuen Decks.
 - **`deck.morphGallery` (neu):** Bildraster, je Folie wächst ein Bild zum Vollbild mit Unterschrift. `packages/pptx/src/morph/gallery.ts`, Demo → `out/story-abtauchen-galerie.pptx`.
 - **`deck.morphTimeline` (neu):** Stationen auf einer Spur, je Folie eine Station groß. `packages/pptx/src/morph/timeline.ts`, Demo → `out/story-abtauchen-zeitleiste.pptx`.
+- **`deck.morphCarousel` (neu, letzte Minuten):** Karten in einer Reihe, die aktive groß, die nächste rückt per Morph nach. `packages/pptx/src/morph/carousel.ts`, Demo → `out/story-abtauchen-karussell.pptx`. Kein Test für Provider-Bilder; auf Folie 1 bleibt links ein Platz leer.
+- **Showcase:** `examples/build-showcase.ts` (`pnpm demo:showcase`) → `out/showcase-abtauchen.pptx`, 26 Folien, alle Bausteine nacheinander. Lint: eine `rhythm`-Warnung. Achtung: zwei Ops dürfen sich keine `items`-Liste teilen, `executeAsync` löst Bildverweise an Ort und Stelle auf.
+- **Übersicht zum Ansehen:** `out/session-uebersicht/index.html` (Standbilder aller Dateien dieser Session, mit Links) und `out/themes-overview.png` (eine Story in allen 12 Themes). Beides liegt in `out/` und ist nicht im Repo.
 - **Storyline-Demo ohne Morph:** `examples/build-storyline-deck.ts` → `out/storyline-lesson-tageslaenge.pptx` (Storyline `lesson`, Theme per `auto` = campus, 15 Folien).
 - **Word:** neue Vorlagen `one-pager` und `briefing` (`packages/docx/src/templates/`), Beispiele `out/docx-onepager.docx`, `out/docx-briefing.docx` mit fiktiven Zahlen.
 - **Deutsche Decks:** Quellenzeilen beginnen mit „Quelle:“. Diagramm-Formatcodes tragen ein Sprach-Tag (`[$-407]General`, `packages/pptx/src/chart.ts` `localizedFormat`), LibreOffice zeigt damit „1,03“. **In PowerPoint prüfen:** öffnet `out/storyline-lesson-tageslaenge.pptx` ohne Reparaturdialog, Folie 10 mit Komma?
@@ -101,7 +104,7 @@ Arbeitet auf dem lokalen Branch `morph-story-engine` (nicht gepusht).
 - **`doc.create { theme: "auto", topic }`:** wählt für Word-Dokumente das passende helle Theme.
 - **Lint:** `layout-monotony`, `rhythm`, `evidence-ratio` und `image-layout-monotony` zählen eine Morph-Kette als eine Szene (mindestens zwei gemeinsame `!!`-Formen); `overlap` ignoriert geparkte Texte.
 - **Unabhängige Durchsicht (Fable, nur lesend):** vier Befunde, alle eingearbeitet: `setTheme { theme: "auto" }` nimmt den Titel, `deck.storyline` lehnt zu viele Antworten ab, `value` darf nicht negativ sein, Szenen-Erkennung im Lint enger.
-- **Stand:** `pnpm test` 1447 grün, 3 übersprungen (51 Dateien); `npx tsc -b` sauber; 13 neue Dateien in `out/` gültig (`tools/validate`).
+- **Stand:** `pnpm test` 1473 grün, 3 übersprungen (52 Dateien); `npx tsc -b` sauber; 13 neue Dateien in `out/` gültig (`tools/validate`).
 - **Nicht gemacht:** Kein Tutorial-Video wurde angesehen. Der Abgleich mit `anti-slop.md` lief über den Lint und meine Durchsicht der Standbilder, nicht Regel für Regel von Hand.
 - **Ehrlich:** Die Engine-Decks sind sauber und einheitlich, aber schlichter als die von Hand gebauten Showcases (`morph-planeten`, `morph-abtauchen`). Gesehen nur als Standbilder in LibreOffice; kein Morph ist je in PowerPoint gelaufen.
 - **Recherche:** Die Engine stützt sich auf `docs/design/research-morph-youtube.md`. Eine zweite Sammlung aus Suchergebnissen (Videos nicht angesehen) liegt in `docs/design/research-morph-youtube-2.md`.
